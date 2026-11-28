@@ -74,6 +74,25 @@ section>h2::after{content:"";flex:1;border-top:1px solid var(--hair)}
 .more{font:14px var(--mono);margin-top:10px}
 .more a{text-decoration:none;border-bottom:1px solid currentColor}
 
+/* Journey: one line winds down the page, curving back and forth between the stops */
+.path{--trail:#a9c6ae;--bend:48px;--side:72px;list-style:none;margin:8px 0 0;padding:0}
+.path>li{position:relative;border-top:2px solid var(--trail);margin-top:-2px;padding:26px var(--side) 34px 0}
+.path>li:nth-child(odd){border-right:2px solid var(--trail);border-radius:0 var(--bend) var(--bend) 0}
+.path>li:nth-child(even){border-left:2px solid var(--trail);border-radius:var(--bend) 0 0 var(--bend);padding:26px 0 34px var(--side)}
+.path>li:last-child{border-left:0;border-right:0;border-radius:0;border-top-color:transparent;padding-bottom:0}
+/* the path ends at the last stop, which is filled in to mark where things stand now */
+.path>li:last-child::before{background:var(--green)}
+.path>li:last-child:nth-child(odd)::before{left:calc(var(--bend) - 11px)}
+.path>li:last-child:nth-child(even)::before{right:calc(var(--bend) - 11px)}
+.path>li>div{max-width:620px}
+.path>li:nth-child(even)>div{margin-left:auto}
+/* a stop on the line where each entry begins */
+.path>li::before{content:"";position:absolute;top:-9px;width:16px;height:16px;border-radius:50%;background:var(--paper);border:3px solid var(--green)}
+.path>li:nth-child(odd)::before{left:0}
+.path>li:nth-child(even)::before{right:0}
+.path .when{display:block;padding:0;margin-bottom:2px}
+.path h3{font-size:22px}
+
 /* Skills as a simple list */
 .skills{display:grid;grid-template-columns:176px 1fr;gap:8px 18px;margin:0}
 .skills dt{font-variant:small-caps;letter-spacing:.05em;color:var(--soft)}
@@ -112,6 +131,8 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(-
   .hero .who{align-items:flex-start;flex-direction:column;gap:14px}
   .links{flex-direction:row;flex-wrap:wrap;gap:4px 18px;text-align:left}
   .rows>li,.skills{grid-template-columns:1fr;gap:0}
+  .path{--bend:28px;--side:30px}
+  .path>li{padding-top:22px;padding-bottom:28px}
   .skills dd{margin-bottom:8px}
   .when{padding-top:0}
   .topbar nav{gap:14px}
