@@ -107,6 +107,13 @@ section>h2::after{content:"";flex:1;border-top:1px solid var(--hair)}
 .meta{font:13px var(--mono);color:var(--soft);display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
 .meta a{color:var(--green);text-decoration:none;border-bottom:1px solid currentColor}
 
+/* A project with a screenshot: text beside the picture, stacked on narrow screens */
+.entry.feature{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px 32px;align-items:start}
+.entry figure{margin:4px 0 0}
+.entry figure img{display:block;width:100%;height:auto;border:1px solid var(--hair);border-radius:4px}
+.entry figcaption{font:12.5px/1.5 var(--mono);color:var(--soft);margin-top:6px}
+@media (max-width:760px){.entry.feature{grid-template-columns:1fr}}
+
 /* ---------- Footer ---------- */
 footer{margin-top:48px;border-top:1px solid var(--hair);padding-block:18px 40px;color:var(--soft);font-size:15px}
 footer .inner{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 24px}
