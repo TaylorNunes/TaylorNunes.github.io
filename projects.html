@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500&text=%E8%AF%8D%E5%85%B8&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
@@ -33,62 +34,67 @@
       <h1>Projects</h1>
       <p class="sub">Things I build in my own time: language-learning tools, web apps, side experiments in math and physics, and generative art.</p>
     </div>
-    <div class="links">
-      <a href="#language">language tools</a>
-      <a href="#apps">web apps</a>
-      <a href="#ideas">math, physics, and art</a>
-    </div>
   </div>
 
-  <section id="language" class="boxed">
-    <h2>Language tools</h2>
-    <div class="entries">
-      <article class="entry">
-        <h3>Szókert</h3>
-        <p>A Hungarian dictionary app in the style of Takoboto, built to make looking words up while studying fast and pleasant.</p>
-        <div class="meta"><a href="https://szokert.org" target="_blank" rel="noopener">szokert.org →</a></div>
-      </article>
-      <article class="entry">
-        <h3>Chinese Dictionary <span class="status">in progress</span></h3>
-        <p>A Chinese dictionary app in the same spirit, building on the design of Szókert.</p>
-      </article>
-    </div>
-  </section>
-
-  <section id="apps" class="boxed">
-    <h2>Web apps</h2>
-    <article class="entry feature">
-      <div>
-        <h3>Idealist</h3>
-        <p>A shared-list app we built to fix Christmas shopping in my family. Everyone used to send the same wish list to everyone else, and nobody knew who was buying what. With Idealist, you share your list and family members check off the gifts they're getting, so nothing gets bought twice and nobody has to coordinate. Everyone except you can see what's taken, so your presents stay a surprise. It has since grown to handle to-do lists, too.</p>
-        <div class="meta"><a href="https://github.com/joewodonnell/idealist" target="_blank" rel="noopener">github →</a></div>
+  <ul class="cards">
+    <li>
+      <a class="card" href="https://szokert.org" target="_blank" rel="noopener">
+        <img class="cover" src="projects/szokert/cover.jpg" alt="The Szókert search page, a dark dictionary site with a search box" width="960" height="600" loading="lazy">
+        <div class="body">
+          <h3>Szókert</h3>
+          <p>A Hungarian–English dictionary. Paste any form of a word to see its dictionary form, meaning, and example sentences.</p>
+          <span class="go">szokert.org ↗</span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="card" href="projects/idealist/">
+        <img class="cover" src="projects/idealist/cover.jpg" alt="A shared Christmas list in Idealist with two gifts crossed off" width="960" height="600" loading="lazy">
+        <div class="body">
+          <h3>Idealist</h3>
+          <p>Shared gift lists for families. Everyone can claim a present so nothing gets bought twice, and the surprise stays safe.</p>
+          <span class="go">read more →</span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="card" href="Art/index.html">
+        <img class="cover" src="projects/art/cover.jpg" alt="A blue and purple pixel painting made by a random walk" width="960" height="600" loading="lazy">
+        <div class="body">
+          <h3>Generative Art</h3>
+          <p>Pixel art painted by a random-walk algorithm in JavaScript. Set a size and watch it paint.</p>
+          <span class="go">try it →</span>
+        </div>
+      </a>
+    </li>
+    <li>
+      <div class="card soon">
+        <div class="cover glyph" aria-hidden="true"><span lang="zh" class="zh">词典</span></div>
+        <div class="body">
+          <h3>Chinese Dictionary <span class="status">in progress</span></h3>
+          <p>A Chinese dictionary app in the same spirit, building on the design of Szókert.</p>
+        </div>
       </div>
-      <figure>
-        <img src="images/idealist-shared-list.jpg" alt="A shared Christmas list in Idealist. Two gifts are crossed out because family members have already claimed them; the rest have Checkout buttons." width="900" height="617" loading="lazy">
-        <figcaption>What family members see: gifts someone has claimed are crossed off.</figcaption>
-      </figure>
-    </article>
-  </section>
-
-  <section id="ideas" class="boxed">
-    <h2>Math, physics, and art</h2>
-    <div class="entries">
-      <article class="entry">
-        <h3>Base-12 Number System <span class="status">coming soon</span></h3>
-        <p>A number system built on twelve instead of ten. Full write-up coming soon.</p>
-      </article>
-      <article class="entry">
-        <h3>Bell's Theorem Simulation <span class="status">planned</span></h3>
-        <p>A simulation of a Bell-test experiment, to show how quantum correlations break the limit that any local hidden-variable theory must obey.</p>
-      </article>
-      <article class="entry">
-        <h3>Generative Art</h3>
-        <p>Pixel-by-pixel artwork drawn by a random-walk algorithm in JavaScript. Set a size and watch it paint.</p>
-        <div class="meta"><a href="Art/index.html">try it →</a></div>
-      </article>
-    </div>
-  </section>
-
+    </li>
+    <li>
+      <div class="card soon">
+        <div class="cover glyph" aria-hidden="true"><span>12<sub>10</sub> = 10<sub>12</sub></span></div>
+        <div class="body">
+          <h3>Base-12 Number System <span class="status">coming soon</span></h3>
+          <p>A number system built on twelve instead of ten. Full write-up coming soon.</p>
+        </div>
+      </div>
+    </li>
+    <li>
+      <div class="card soon">
+        <div class="cover glyph" aria-hidden="true"><span><i>S</i> = 2√2</span></div>
+        <div class="body">
+          <h3>Bell's Theorem Simulation <span class="status">planned</span></h3>
+          <p>A simulation of a Bell-test experiment, to show how quantum correlations break the limit that any local hidden-variable theory must obey.</p>
+        </div>
+      </div>
+    </li>
+  </ul>
 </main>
 
 <footer>

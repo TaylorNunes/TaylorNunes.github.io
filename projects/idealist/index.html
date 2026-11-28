@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Idealist — Taylor C. Nunes</title>
+<meta name="description" content="Idealist: a shared-list app for families, so everyone can claim gifts without buying the same thing twice or spoiling the surprise.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="../../favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../apple-touch-icon.png">
+<link rel="manifest" href="../../site.webmanifest">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+
+<header class="band">
+  <div class="inner topbar">
+    <a class="name" href="../../index.html">Taylor C. Nunes</a>
+    <nav aria-label="Pages"><a href="../../index.html">about</a><a href="../../experience.html">experience</a><a href="../../projects.html" aria-current="page">projects</a></nav>
+  </div>
+  <div class="scene" role="img" aria-label="A maple, an oak, a sycamore, and a pine standing on a line of ground">
+    <svg id="art" viewBox="0 0 1440 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+    <canvas id="fx" aria-hidden="true"></canvas>
+  </div>
+</header>
+
+<main id="top" class="inner">
+  <div class="hero">
+    <div>
+      <h1>Idealist</h1>
+      <p class="sub">A shared-list app we built so my family could stop buying each other the same Christmas presents.</p>
+    </div>
+    <div class="links">
+      <a href="../../projects.html">← all projects</a>
+    </div>
+  </div>
+
+  <section id="why">
+    <h2>Why we built it</h2>
+    <div class="prose">
+      <p>Christmas in my family had a coordination problem. Each person would say what they wanted and tell everybody the same thing. Then everyone else had to work out among themselves who was buying what. Not everyone could keep in touch easily, and some of us couldn't contact each other at all.</p>
+      <p>So we built a gift list app. You put your wishes on a list and share it with your family. When someone decides to buy something, they check it off. Everyone the list is shared with can see that it's taken, so nobody buys the same present twice, and nobody has to talk to each other or even know who bought what. The person who made the list can't see any of it, so their presents stay a surprise.</p>
+      <p>Later we added to-do lists, for jobs around the house or anything else worth keeping track of.</p>
+    </div>
+  </section>
+
+  <section id="how">
+    <h2>How it works</h2>
+    <div class="figs">
+      <figure>
+        <img src="shared.jpg" alt="A family member's view of a shared Christmas list. Two gifts are crossed out because someone has claimed them; the rest have Checkout buttons." width="900" height="589" loading="lazy">
+        <figcaption>What family members see: claimed gifts are crossed off. Only the person who claimed a gift can uncheck it.</figcaption>
+      </figure>
+      <figure>
+        <img src="owner.jpg" alt="The list owner's view of the same Christmas list, with nothing crossed off." width="900" height="811" loading="lazy">
+        <figcaption>What the list owner sees: the same list with nothing crossed off, so the surprise stays safe.</figcaption>
+      </figure>
+      <figure>
+        <img src="todo.jpg" alt="A to-do list of house projects with two jobs checked off." width="900" height="658" loading="lazy">
+        <figcaption>To-do lists work the same way, for jobs around the house.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="built">
+    <h2>Built with</h2>
+    <p class="prose">Python and Flask, with SQLAlchemy over a MySQL database, all packaged to run with Docker.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="inner">
+    <div class="foot-left">
+      <p>© <span id="yr"></span> Taylor C. Nunes</p>
+      <div class="inline-links">
+        <a href="https://github.com/TaylorNunes" target="_blank" rel="noopener">github</a>
+        <a href="https://www.linkedin.com/in/taylor-nunes-090b35114/" target="_blank" rel="noopener">linkedin</a>
+      </div>
+    </div>
+    <div>
+      <div class="seasons" role="group" aria-label="Change the season of the trees">
+        <span>season:</span><button data-s="auto" title="Follow today's date">today</button><button data-s="spring">spring</button><button data-s="summer">summer</button><button data-s="autumn">autumn</button><button data-s="winter">winter</button>
+        <input id="prog" type="range" min="0" max="1" step="0.01" aria-label="How far into the season">
+      </div>
+      <span id="seasonNote"></span>
+    </div>
+  </div>
+</footer>
+<script src="../../banner.js"></script>
+</body>
+</html>
