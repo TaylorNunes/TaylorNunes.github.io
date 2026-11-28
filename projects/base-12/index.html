@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Base-12 Number System — Taylor C. Nunes</title>
+<meta name="description" content="A base-12 number system with twelve digits made from three simple shapes, and a clock of tumbling cubes that counts in it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="../../favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../../apple-touch-icon.png">
+<link rel="manifest" href="../../site.webmanifest">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body>
+
+<header class="band">
+  <div class="inner topbar">
+    <a class="name" href="../../index.html">Taylor C. Nunes</a>
+    <nav aria-label="Pages"><a href="../../index.html">about</a><a href="../../experience.html">experience</a><a href="../../projects.html" aria-current="page">projects</a></nav>
+  </div>
+  <div class="scene" role="img" aria-label="A maple, an oak, a sycamore, and a pine standing on a line of ground">
+    <svg id="art" viewBox="0 0 1440 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+    <canvas id="fx" aria-hidden="true"></canvas>
+  </div>
+</header>
+
+<main id="top" class="inner">
+  <div class="hero">
+    <div>
+      <h1>A base-12 number system</h1>
+      <p class="sub">Twelve digits built from three simple shapes. A friend and I came up with it in college, when we were supposed to be studying for finals.</p>
+    </div>
+    <div class="links">
+      <a href="https://info.tcnunes.com/the-clock/" target="_blank" rel="noopener">see the clock ↗</a>
+      <a href="../../projects.html">← all projects</a>
+    </div>
+  </div>
+
+  <section id="why">
+    <h2>Why twelve</h2>
+    <div class="prose">
+      <p>We got talking about number systems, and about how counting in tens is a completely arbitrary choice. We went back and forth on which base would be better. Sixteen has its fans, because you can keep halving it evenly. Twelve won us over: it divides evenly by 2, 3, 4, and 6, and we already read our clocks in twelves.</p>
+    </div>
+  </section>
+
+  <section id="digits">
+    <h2>The digits</h2>
+    <div class="prose">
+      <p>We wanted the digits to be as simple as possible, so we asked how few lines a digit could use. One line can't do much. With two lines you can make a T and an L, and turning each one by a quarter turn gives four different-looking digits. We couldn't find a third two-line shape that also gave four distinct turns, so the third shape uses three lines: a U.</p>
+      <p>Three shapes in four orientations make twelve digits. Each digit's name says how to draw it: the vowel picks the shape, and the consonant picks how far it's turned. We chose sounds that are hard to mix up when spoken.</p>
+    </div>
+      <table class="grid12">
+        <thead><tr><th></th><th scope="col">m<small>0°</small></th><th scope="col">s<small>90°</small></th><th scope="col">k<small>180°</small></th><th scope="col">t<small>270°</small></th></tr></thead>
+        <tbody>
+          <tr><th scope="row">a<small>T</small></th><td><svg class="g" viewBox="0.5 0.5 4 4" aria-hidden="true"><g transform="rotate(0 2.5 2.5)"><rect x="1" y="1" width="1.02" height="1.02"/><rect x="2" y="1" width="1.02" height="1.02"/><rect x="3" y="1" width="1.02" height="1.02"/><rect x="2" y="2" width="1.02" height="1.02"/><rect x="2" y="3" width="1.02" height="1.02"/></g></svg><span>ma · 0</span></td><td><svg class="g" viewBox="0.5 0.5 4 4" aria-hidden="true"><g transform="rotate(90 2.5 2.5)"><rect x="1" y="1" width="1.02" height="1.02"/><rect x="2" y="1" width="1.02" height="1.02"/><rect x="3" y="1" width="1.02" height="1.02"/><rect x="2" y="2" width="1.02" height="1.02"/><rect x="2" y="3" width="1.02" height="1.02"/></g></svg><span>sa · 3</span></td><td><svg class="g" viewBox="0.5 0.5 4 4" aria-hidden="true"><g transform="rotate(180 2.5 2.5)"><rect x="1" y="1" width="1.02" height="1.02"/><rect x="2" y="1" width="1.02" height="1.02"/><rect x="3" y="1" width="1.02" height="1.02"/><rect x="2" y="2" width="1.02" height="1.02"/><rect x="2" y="3" width="1.02" height="1.02"/></g></svg><span>ka · 6</span></td><td><svg class="g" viewBox="0.5 0.5 4 4" aria-hidden="true"><g transform="rotate(270 2.5 2.5)"><rect x="1" y="1" width="1.02" height="1.02"/><rect x="2" y="1" width="1.02" height="1.02"/><rect x="3" y="1" width="1.02" height="1.02"/><rect x="2" y="2" width="1.02" height="1.02"/><rect x="2" y="3" width="1.02" height="1.02"/></g></svg><span>ta · 9</span></td></tr>
+          <tr><th scope="row">i<small>L</small></th><td><svg class="g" viewBox="0.5 0.5 4 4" aria-hidden="true"><g transform="rotate(180 2.5 2.5)"><rect x="1" y="1" width="1.02" height="1.02"/><rect x="1" y="2" width="1.02" height="1.02"/><rect x="1" y="3" width="1.02" height="1.02"/><rect x="2" y="3" width="1.02" height="1.02"/><rect x="3" y="3" width="1.02" height="1.02"/></g></svg><span>mi · 1</span></td><td><svg class="g" viewBox="0.5 0.5 4 4" aria-hidden="true"><g transform="rotate(270 2.5 2.5)"><rect x="1" y="1" width="1.02" height="1.02"/><rect x="1" y="2" width="1.02" height="1.02"/><rect x="1" y="3" width="1.02" height="1.02"/><rect x="2" y="3" width="1.02" height="1.02"/><rect x="3" y="3" width="1.02" height="1.02"/></g></svg><span>si · 4</span></td><td><svg class="g" viewBox="0.5 0.5 4 4" aria-hidden="true"><g transform="rotate(0 2.5 2.5)"><rect x="1" y="1" width="1.02" height="1.02"/><rect x="1" y="2" width="1.02" height="1.02"/><rect x="1" y="3" width="1.02" height="1.02"/><rect x="2" y="3" width="1.02" height="1.02"/><rect x="3" y="3" width="1.02" height="1.02"/></g></svg><span>ki · 7</span></td><td><svg class="g" viewBox="0.5 0.5 4 4" aria-hidden="true"><g transform="rotate(90 2.5 2.5)"><rect x="1" y="1" width="1.02" height="1.02"/><rect x="1" y="2" width="1.02" height="1.02"/><rect x="1" y="3" width="1.02" height="1.02"/><rect x="2" y="3" width="1.02" height="1.02"/><rect x="3" y="3" width="1.02" height="1.02"/></g></svg><span>ti · 10</span></td></tr>
+          <tr><th scope="row">o<small>U</small></th><td><svg class="g" viewBox="0.5 0.5 4 4" aria-hidden="true"><g transform="rotate(90 2.5 2.5)"><rect x="1" y="1" width="1.02" height="1.02"/><rect x="2" y="1" width="1.02" height="1.02"/><rect x="3" y="1" width="1.02" height="1.02"/><rect x="1" y="2" width="1.02" height="1.02"/><rect x="3" y="2" width="1.02" height="1.02"/><rect x="1" y="3" width="1.02" height="1.02"/><rect x="3" y="3" width="1.02" height="1.02"/></g></svg><span>mo · 2</span></td><td><svg class="g" viewBox="0.5 0.5 4 4" aria-hidden="true"><g transform="rotate(180 2.5 2.5)"><rect x="1" y="1" width="1.02" height="1.02"/><rect x="2" y="1" width="1.02" height="1.02"/><rect x="3" y="1" width="1.02" height="1.02"/><rect x="1" y="2" width="1.02" height="1.02"/><rect x="3" y="2" width="1.02" height="1.02"/><rect x="1" y="3" width="1.02" height="1.02"/><rect x="3" y="3" width="1.02" height="1.02"/></g></svg><span>so · 5</span></td><td><svg class="g" viewBox="0.5 0.5 4 4" aria-hidden="true"><g transform="rotate(270 2.5 2.5)"><rect x="1" y="1" width="1.02" height="1.02"/><rect x="2" y="1" width="1.02" height="1.02"/><rect x="3" y="1" width="1.02" height="1.02"/><rect x="1" y="2" width="1.02" height="1.02"/><rect x="3" y="2" width="1.02" height="1.02"/><rect x="1" y="3" width="1.02" height="1.02"/><rect x="3" y="3" width="1.02" height="1.02"/></g></svg><span>ko · 8</span></td><td><svg class="g" viewBox="0.5 0.5 4 4" aria-hidden="true"><g transform="rotate(0 2.5 2.5)"><rect x="1" y="1" width="1.02" height="1.02"/><rect x="2" y="1" width="1.02" height="1.02"/><rect x="3" y="1" width="1.02" height="1.02"/><rect x="1" y="2" width="1.02" height="1.02"/><rect x="3" y="2" width="1.02" height="1.02"/><rect x="1" y="3" width="1.02" height="1.02"/><rect x="3" y="3" width="1.02" height="1.02"/></g></svg><span>to · 11</span></td></tr>
+        </tbody>
+      </table>
+    <p class="note">Counting from zero to eleven:</p>
+    <ol class="count">
+        <li><svg class="g" viewBox="0.5 0.5 4 4" aria-hidden="true"><g transform="rotate(0 2.5 2.5)"><rect x="1" y="1" width="1.02" height="1.02"/><rect x="2" y="1" width="1.02" height="1.02"/><rect x="3" y="1" width="1.02" height="1.02"/><rect x="2" y="2" width="1.02" height="1.02"/><rect x="2" y="3" width="1.02" height="1.02"/></g></svg><span class="nm">ma</span><span class="val">0</span></li>
+        <li><svg class="g" viewBox="0.5 0.5 4 4" aria-hidden="true"><g transform="rotate(180 2.5 2.5)"><rect x="1" y="1" width="1.02" height="1.02"/><rect x="1" y="2" width="1.02" height="1.02"/><rect x="1" y="3" width="1.02" height="1.02"/><rect x="2" y="3" width="1.02" height="1.02"/><rect x="3" y="3" width="1.02" height="1.02"/></g></svg><span class="nm">mi</span><span class="val">1</span></li>
+        <li><svg class="g" viewBox="0.5 0.5 4 4" aria-hidden="true"><g transform="rotate(90 2.5 2.5)"><rect x="1" y="1" width="1.02" height="1.02"/><rect x="2" y="1" width="1.02" height="1.02"/><rect x="3" y="1" width="1.02" height="1.02"/><rect x="1" y="2" width="1.02" height="1.02"/><rect x="3" y="2" width="1.02" height="1.02"/><rect x="1" y="3" width="1.02" height="1.02"/><rect x="3" y="3" width="1.02" height="1.02"/></g></svg><span class="nm">mo</span><span class="val">2</span></li>
+        <li><svg class="g" viewBox="0.5 0.5 4 4" aria-hidden="true"><g transform="rotate(90 2.5 2.5)"><rect x="1" y="1" width="1.02" height="1.02"/><rect x="2" y="1" width="1.02" height="1.02"/><rect x="3" y="1" width="1.02" height="1.02"/><rect x="2" y="2" width="1.02" height="1.02"/><rect x="2" y="3" width="1.02" height="1.02"/></g></svg><span class="nm">sa</span><span class="val">3</span></li>
+        <li><svg class="g" viewBox="0.5 0.5 4 4" aria-hidden="true"><g transform="rotate(270 2.5 2.5)"><rect x="1" y="1" width="1.02" height="1.02"/><rect x="1" y="2" width="1.02" height="1.02"/><rect x="1" y="3" width="1.02" height="1.02"/><rect x="2" y="3" width="1.02" height="1.02"/><rect x="3" y="3" width="1.02" height="1.02"/></g></svg><span class="nm">si</span><span class="val">4</span></li>
+        <li><svg class="g" viewBox="0.5 0.5 4 4" aria-hidden="true"><g transform="rotate(180 2.5 2.5)"><rect x="1" y="1" width="1.02" height="1.02"/><rect x="2" y="1" width="1.02" height="1.02"/><rect x="3" y="1" width="1.02" height="1.02"/><rect x="1" y="2" width="1.02" height="1.02"/><rect x="3" y="2" width="1.02" height="1.02"/><rect x="1" y="3" width="1.02" height="1.02"/><rect x="3" y="3" width="1.02" height="1.02"/></g></svg><span class="nm">so</span><span class="val">5</span></li>
+        <li><svg class="g" viewBox="0.5 0.5 4 4" aria-hidden="true"><g transform="rotate(180 2.5 2.5)"><rect x="1" y="1" width="1.02" height="1.02"/><rect x="2" y="1" width="1.02" height="1.02"/><rect x="3" y="1" width="1.02" height="1.02"/><rect x="2" y="2" width="1.02" height="1.02"/><rect x="2" y="3" width="1.02" height="1.02"/></g></svg><span class="nm">ka</span><span class="val">6</span></li>
+        <li><svg class="g" viewBox="0.5 0.5 4 4" aria-hidden="true"><g transform="rotate(0 2.5 2.5)"><rect x="1" y="1" width="1.02" height="1.02"/><rect x="1" y="2" width="1.02" height="1.02"/><rect x="1" y="3" width="1.02" height="1.02"/><rect x="2" y="3" width="1.02" height="1.02"/><rect x="3" y="3" width="1.02" height="1.02"/></g></svg><span class="nm">ki</span><span class="val">7</span></li>
+        <li><svg class="g" viewBox="0.5 0.5 4 4" aria-hidden="true"><g transform="rotate(270 2.5 2.5)"><rect x="1" y="1" width="1.02" height="1.02"/><rect x="2" y="1" width="1.02" height="1.02"/><rect x="3" y="1" width="1.02" height="1.02"/><rect x="1" y="2" width="1.02" height="1.02"/><rect x="3" y="2" width="1.02" height="1.02"/><rect x="1" y="3" width="1.02" height="1.02"/><rect x="3" y="3" width="1.02" height="1.02"/></g></svg><span class="nm">ko</span><span class="val">8</span></li>
+        <li><svg class="g" viewBox="0.5 0.5 4 4" aria-hidden="true"><g transform="rotate(270 2.5 2.5)"><rect x="1" y="1" width="1.02" height="1.02"/><rect x="2" y="1" width="1.02" height="1.02"/><rect x="3" y="1" width="1.02" height="1.02"/><rect x="2" y="2" width="1.02" height="1.02"/><rect x="2" y="3" width="1.02" height="1.02"/></g></svg><span class="nm">ta</span><span class="val">9</span></li>
+        <li><svg class="g" viewBox="0.5 0.5 4 4" aria-hidden="true"><g transform="rotate(90 2.5 2.5)"><rect x="1" y="1" width="1.02" height="1.02"/><rect x="1" y="2" width="1.02" height="1.02"/><rect x="1" y="3" width="1.02" height="1.02"/><rect x="2" y="3" width="1.02" height="1.02"/><rect x="3" y="3" width="1.02" height="1.02"/></g></svg><span class="nm">ti</span><span class="val">10</span></li>
+        <li><svg class="g" viewBox="0.5 0.5 4 4" aria-hidden="true"><g transform="rotate(0 2.5 2.5)"><rect x="1" y="1" width="1.02" height="1.02"/><rect x="2" y="1" width="1.02" height="1.02"/><rect x="3" y="1" width="1.02" height="1.02"/><rect x="1" y="2" width="1.02" height="1.02"/><rect x="3" y="2" width="1.02" height="1.02"/><rect x="1" y="3" width="1.02" height="1.02"/><rect x="3" y="3" width="1.02" height="1.02"/></g></svg><span class="nm">to</span><span class="val">11</span></li>
+    </ol>
+  </section>
+
+  <section id="clock">
+    <h2>The clock</h2>
+    <div class="prose">
+      <p>The rotations make the digits look good on a clock face. They also lead to a neat trick: put the T, the L, and the U on three faces of a cube, and you can count through all twelve digits just by tipping the cube a quarter turn at a time, in a repeating up, right, down, left pattern. A clock built this way only ever needs those three faces.</p>
+      <p>So I built one: six tumbling cubes showing hours, minutes, and seconds in base 12. You can drag to look around the cubes.</p>
+    </div>
+    <figure class="wide">
+      <a href="https://info.tcnunes.com/the-clock/" target="_blank" rel="noopener"><img src="clock.jpg" alt="Six cream-colored cubes with dark glyphs on a dark background, showing the time in base 12" width="1200" height="750" loading="lazy"></a>
+      <figcaption>The clock at 10:37:54, which is 0A:31:46 in base 12: ma ti : sa mi : si ka.</figcaption>
+    </figure>
+  </section>
+</main>
+
+<footer>
+  <div class="inner">
+    <div class="foot-left">
+      <p>© <span id="yr"></span> Taylor C. Nunes</p>
+      <div class="inline-links">
+        <a href="https://github.com/TaylorNunes" target="_blank" rel="noopener">github</a>
+        <a href="https://www.linkedin.com/in/taylor-nunes-090b35114/" target="_blank" rel="noopener">linkedin</a>
+      </div>
+    </div>
+    <div>
+      <div class="seasons" role="group" aria-label="Change the season of the trees">
+        <span>season:</span><button data-s="auto" title="Follow today's date">today</button><button data-s="spring">spring</button><button data-s="summer">summer</button><button data-s="autumn">autumn</button><button data-s="winter">winter</button>
+        <input id="prog" type="range" min="0" max="1" step="0.01" aria-label="How far into the season">
+      </div>
+      <span id="seasonNote"></span>
+    </div>
+  </div>
+</footer>
+<script src="../../banner.js"></script>
+</body>
+</html>

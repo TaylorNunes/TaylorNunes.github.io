@@ -120,6 +120,23 @@ a.card:hover h3{color:var(--green)}
 .figs figcaption{font:13.5px/1.6 var(--mono);color:var(--soft);padding-top:4px}
 @media (max-width:640px){.figs figure{grid-template-columns:1fr}}
 .prose{max-width:62ch}
+figure.wide{margin:8px 0 0}
+figure.wide img{display:block;width:100%;height:auto;border-radius:6px}
+figure.wide figcaption{font:13.5px/1.6 var(--mono);color:var(--soft);margin-top:8px}
+
+/* Base-12 digits: shapes down the side, turns across the top */
+svg.g{display:block;fill:var(--ink);shape-rendering:crispEdges}
+.grid12{border-collapse:collapse;margin:18px 0 8px;font-family:var(--mono);font-size:13px;color:var(--soft)}
+.grid12 th{font-weight:500;color:var(--green);font-size:17px;padding:4px 10px;text-align:center}
+.grid12 th small{display:block;font-size:11px;color:var(--soft)}
+.grid12 td{border:1px solid var(--hair);background:#fff;padding:12px 14px 8px;text-align:center}
+.grid12 td svg.g{width:52px;height:52px;margin:0 auto 6px}
+.note{color:var(--soft);margin:26px 0 8px}
+.count{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 10px;max-width:520px}
+.count li{display:grid;justify-items:center;gap:2px;font:12.5px var(--mono);color:var(--soft)}
+.count svg.g{width:40px;height:40px;border:1px solid var(--hair);background:#fff;padding:5px;border-radius:4px;box-sizing:content-box}
+.count .nm{color:var(--ink);font-size:13.5px}
+@media (max-width:480px){.count{grid-template-columns:repeat(4,minmax(0,1fr))}.grid12 td{padding:8px 6px 6px}.grid12 td svg.g{width:38px;height:38px}.grid12 th{padding:4px 4px}}
 
 /* ---------- Footer ---------- */
 footer{margin-top:48px;border-top:1px solid var(--hair);padding-block:18px 40px;color:var(--soft);font-size:15px}
