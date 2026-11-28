@@ -19,316 +19,269 @@ function mix(a, b, t) {
   const c = [16, 8, 0].map(s => Math.round(((pa >> s) & 255) * (1 - t) + ((pb >> s) & 255) * t));
   return '#' + c.map(v => v.toString(16).padStart(2, '0')).join('');
 }
-const shade = c => mix(c, '#1c2a1e', .28), light = c => mix(c, '#fbf6c8', .2);
 const f1 = v => v.toFixed(1);
+const D2R = Math.PI / 180;
 
-/* ---------- Leaf shapes (stem tip at 0,0, blade pointing up) ---------- */
-const MAPLE = 'M0-19L2.2-14.6 5.6-16.6 4.6-11.6 9.6-12.4 6.6-8.2 8.2-6.2 3-5.8 2.2-2.6 0.7-4.8 0.7 0-0.7 0-0.7-4.8-2.2-2.6-3-5.8-8.2-6.2-6.6-8.2-9.6-12.4-4.6-11.6-5.6-16.6-2.2-14.6Z';
-const REDBUD = 'M0.5 0L0.5-3C2-1.2 8-2 8-8C8-12 3-14 0-17C-3-14-8-12-8-8C-8-2-2-1.2-0.5-3L-0.5 0Z';
-const RBFLOWER = 'M0 0L-2.6-3.2C-4.6-3.6-4.8-6.2-2.8-6.4C-1.4-6.4-1.2-4.6-2.2-3.4ZM0 0L0.4-4.2C-0.6-5.8 0.4-8 1.8-7.4C3-6.8 2.4-5 1.1-4.2ZM0 0L2.8-2C3.4-3.8 5.8-3.6 5.6-1.8C5.4-0.6 3.8-0.8 3-1.6Z';
+/* ---------- Leaf shapes (stem at 0,0, blade pointing up) ---------- */
+// Build a symmetric leaf from the right half: a list of cubic segments [c1x,c1y,c2x,c2y,x,y]
+// running from the stem up to the tip at x = 0.
+function mirrorLeaf(start, segs) {
+  let d = `M${-start[0]} 0L${start[0]} 0L${start[0]} ${start[1]}`;
+  segs.forEach(s => d += `C${s.join(' ')}`);
+  const pts = [start, ...segs.map(s => [s[4], s[5]])];
+  for (let i = segs.length - 1; i >= 0; i--) {
+    const s = segs[i], p = pts[i];
+    d += `C${-s[2]} ${s[3]} ${-s[0]} ${s[1]} ${-p[0]} ${p[1]}`;
+  }
+  return d + 'Z';
+}
+// A symmetric leaf from the right half as straight edges, stem to tip
+function mirrorPoly(pts) {
+  const r = pts.map(p => `${p[0]} ${p[1]}`), l = [...pts].reverse().slice(1, -1).map(p => `${-p[0]} ${p[1]}`);
+  return `M${-pts[0][0]} ${pts[0][1]}L${r.join('L')}L${l.join('L')}Z`;
+}
+const LEAF = {
+  maple: mirrorPoly([[0.6, 0], [0.6, -3.2], [2.6, -2.6], [4.2, -4.2], [8.4, -3.6], [6.6, -6], [9.6, -7.2], [8.6, -8.4], [10, -11.6],
+    [6.6, -10.4], [6.2, -12.4], [4, -11.8], [3.6, -15.4], [2, -14.4], [0, -19.5]]),
+  oak: mirrorLeaf([0.6, -2.4], [
+    [4.8, -1.6, 6.8, -4, 3.8, -5.2],
+    [7.4, -5, 8.2, -8.8, 4.8, -9.2],
+    [8, -9.4, 8, -13, 4.6, -13.2],
+    [7, -13.4, 6.4, -16.8, 3.2, -16.8],
+    [5, -17.2, 3.8, -21, 0, -21],
+  ]),
+  sycamore: mirrorLeaf([0.6, -2.6], [
+    [2, -1.4, 5, -1.6, 7, -3],
+    [8, -3.6, 9, -4.2, 9.6, -4.6],
+    [9, -6, 7.6, -7, 7, -8],
+    [8.6, -9, 10.4, -11, 11.4, -12.4],
+    [9, -12.6, 6.4, -12.4, 5, -13.2],
+    [4.6, -16, 2, -19.6, 0, -22],
+  ]),
+};
+// darker veins drawn over each leaf, like the midrib in the reference drawing
+const VEIN = {
+  maple: 'M0 0L0-17.5M0-4.5L7.6-10.4M0-4.5L-7.6-10.4M0-3.4L6.8-4.2M0-3.4L-6.8-4.2',
+  oak: 'M0 0L0-19.5M0-7L4.6-9.4M0-7L-4.6-9.4M0-11L5-13M0-11L-5-13',
+  sycamore: 'M0 0L0-20M0-3L9.8-11.4M0-3L-9.8-11.4M0-2.6L8-4.2M0-2.6L-8-4.2',
+};
+const LEAF_LEN = { maple: 19.5, oak: 21, sycamore: 22 };
 
 /* ---------- Palettes ---------- */
 const PAL = {
-  mapleFlower: ['#c8483a', '#b33a34', '#d9604a'],
-  springGreen: ['#9ccf62', '#8cc556', '#aad66f', '#86bd50'],
-  summerGreen: ['#4f9846', '#5aa24c', '#478c40', '#62a952'],
-  lateSummer:  ['#7f9c3e', '#8ea445', '#76933b'],
-  autumn:      ['#e8862a', '#d65a26', '#efa233', '#c63c2a', '#e6b03c', '#dd7428'],
-  redbudFlower:['#c9418a', '#d8559c', '#b83a7e', '#e070ad'],
-  redbudSpring:['#a2cf66', '#93c65a', '#b0d873'],
-  redbudSummer:['#5a9e4c', '#64a855', '#53954a'],
-  redbudAutumn:['#e8c547', '#d9b23a', '#efcf5d'],
-  pine:        ['#3f6e58', '#467760', '#3a6652'],
+  maple: {
+    flower: ['#c8483a', '#b33a34', '#d9604a'],
+    spring: ['#9ccf62', '#8cc556', '#aad66f'],
+    summer: ['#4f9846', '#5aa24c', '#62a952'],
+    autumn: ['#e0482a', '#e8722a', '#f0a030', '#d43a26', '#f2b23a'],
+  },
+  oak: {
+    spring: ['#a6cf6a', '#98c45c', '#b2d677'],
+    summer: ['#4b8f3c', '#55993f', '#437f36'],
+    autumn: ['#a8642a', '#8f5226', '#b87a34', '#c08a3a'],
+  },
+  sycamore: {
+    spring: ['#b4d872', '#a6cf64', '#bfdd80'],
+    summer: ['#6aaa3e', '#78b446', '#629f3a'],
+    autumn: ['#e6b83e', '#d9a23a', '#c8963a', '#e9c65a'],
+  },
+  pine: ['#245f36', '#2a6a3d', '#21562f'],
 };
-const SKY = {
-  spring: ['#b7defa', '#f6f1ec'], summer: ['#7ec3f0', '#e4f4fd'],
-  autumn: ['#f1c993', '#fcebd6'], winter: ['#bdcad8', '#eef2f6'],
-};
-const LAND = { // far ridge, mid ridge, near hill, front ground
-  spring: ['#a8bfd4', '#9fc49b', '#8cc46d', '#7dba5e'],
-  summer: ['#8eaec8', '#6e9e73', '#67a756', '#5c9d4b'],
-  autumn: ['#b7b2c6', '#c8965c', '#b4a04e', '#a39848'],
-  winter: ['#b7c5d5', '#d3dde7', '#e7edf3', '#f6f9fb'],
-};
-const EARLY_AUTUMN = ['#9fb4c6', '#7d9e66', '#94ab50', '#8ca64a'];
+const BARK = '#6b4428', SNOW = '#c3d1de';
 
-/* ---------- Static scene ---------- */
+/* ---------- Scene: just the trees, on the page background ---------- */
 const defs = el('defs', {}, svg);
-el('path', { id: 'maple', d: MAPLE }, defs);
-el('path', { id: 'redbud', d: REDBUD }, defs);
-el('path', { id: 'rbflower', d: RBFLOWER }, defs);
-const sky = el('linearGradient', { id: 'sky', x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
-const skyTop = el('stop', { offset: '0%' }, sky), skyBot = el('stop', { offset: '100%' }, sky);
-const glow = el('radialGradient', { id: 'glow' }, defs);
-const glowIn = el('stop', { offset: '0%', 'stop-opacity': .55 }, glow);
-el('stop', { offset: '100%', 'stop-opacity': 0, 'stop-color': '#fff' }, glow);
-
-el('rect', { width: W, height: H, fill: 'url(#sky)' }, svg);
-const sunGlow = el('circle', { cx: 1180, cy: 52, r: 70, fill: 'url(#glow)' }, svg);
-const sun = el('circle', { cx: 1180, cy: 52, r: 20 }, svg);
-const clouds = el('g', {}, svg);
-[[80, 52, .55, 130, 0], [460, 34, .45, 160, -70], [880, 66, .4, 110, -40]].forEach(([x, y, s, dur, delay]) => {
-  const g = el('g', { class: 'cloud', style: `animation-duration:${dur}s;animation-delay:${delay}s` }, clouds);
-  const c = el('g', { transform: `translate(${x} ${y}) scale(${s})`, class: 'cloudFill' }, g);
-  [[0, 0, 46, 20], [36, -12, 34, 22], [70, 2, 40, 17], [-36, 6, 30, 13]].forEach(([cx, cy, rx, ry]) => el('ellipse', { cx, cy, rx, ry }, c));
-});
-const birds = el('g', {}, svg);
-[[0, 58, 40], [30, 70, 40], [-20, 76, 55]].forEach(([dx, y, dur], i) => {
-  const g = el('g', { class: 'bird', style: `animation-duration:${dur}s;animation-delay:${-i * 11}s` }, birds);
-  el('path', { d: `M${dx} ${y} q4 -5 8 0 q4 -5 8 0`, fill: 'none', stroke: '#3d4a52', 'stroke-width': 1.5, 'stroke-linecap': 'round' }, g);
-});
-const ridgeFar = el('path', { d: 'M0 122 C90 104 170 112 260 100 S430 86 540 104 S720 92 830 84 S1010 104 1120 92 S1320 80 1440 100 L1440 220 L0 220Z' }, svg);
-const ridgeMid = el('path', { d: 'M0 150 C140 134 260 146 400 132 S640 140 780 128 S1040 146 1180 134 S1360 130 1440 140 L1440 220 L0 220Z' }, svg);
-const hill = el('path', { d: 'M0 180 C200 166 380 182 600 170 S960 164 1200 176 S1380 168 1440 174 L1440 220 L0 220Z' }, svg);
-const piles = el('g', {}, svg);
+for (const k in LEAF) {
+  const g = el('g', { id: 'leaf-' + k }, defs);
+  el('path', { d: LEAF[k] }, g);
+  el('path', { d: VEIN[k], fill: 'none', stroke: 'rgba(30,40,20,.28)', 'stroke-width': .55, 'stroke-linecap': 'round' }, g);
+}
+const GROUND = 200;
 const treesG = el('g', {}, svg);
-const front = el('path', { d: 'M0 202 C260 194 520 206 780 198 S1180 192 1440 200 L1440 220 L0 220Z' }, svg);
-const grassG = el('g', {}, svg);
-const flowersG = el('g', {}, svg);
+// a single line for the ground, drawn over the foot of each trunk
+const groundLine = () => el('line', { x1: -400, y1: GROUND, x2: W + 400, y2: GROUND, stroke: '#8a7660', 'stroke-width': 1.6, 'stroke-linecap': 'round' }, svg);
 
 /* ---------- Trees ---------- */
 const TREES = window.__TREES || [
-  { x: 70,   y: 198, h: 112, type: 'maple' },
-  { x: 205,  y: 195, h: 150, type: 'pine' },
-  { x: 355,  y: 198, h: 102, type: 'maple' },
-  { x: 505,  y: 197, h: 80,  type: 'redbud' },
-  { x: 650,  y: 199, h: 124, type: 'maple' },
-  { x: 805,  y: 195, h: 142, type: 'pine' },
-  { x: 950,  y: 198, h: 106, type: 'maple' },
-  { x: 1100, y: 199, h: 120, type: 'maple' },
-  { x: 1250, y: 195, h: 148, type: 'pine' },
-  { x: 1392, y: 197, h: 96,  type: 'maple' },
+  { x: 230,  y: GROUND, h: 150, type: 'maple' },
+  { x: 560,  y: GROUND, h: 156, type: 'oak' },
+  { x: 900,  y: GROUND, h: 152, type: 'sycamore' },
+  { x: 1250, y: GROUND, h: 165, type: 'pine' },
 ];
-const leaves = [], clumps = [], snowBits = [], pileEls = [];
-const D2R = Math.PI / 180;
+const leaves = [], snowBits = [];
+// Small leaves grow along every limb: one every GROWTH.step of the tree's height, starting GROWTH.from
+// of the way along the limb, each GROWTH.size times the leaf length in the reference drawing
+const GROWTH = { step: .034, size: .34, from: .22 };
 
-/* Growth rules. Angles in degrees: 0 = up, positive = leaning right. */
-const SPECIES = {
-  // Sugar maple: stout trunk, 2–3 ascending scaffold limbs, dense rounded-oval crown
+/* Each tree is traced from a reference drawing. Coordinates are in the drawing's pixels:
+   `base` is the foot of the trunk, `top` the highest point, and everything is scaled so the
+   tree is t.h tall with its trunk at t.x, t.y.
+   limbs: [width at start, width at end, [x,y], [x,y], ...]
+   leafLen: the length of one leaf in the reference drawing's pixels */
+const TRACE = {
   maple: {
-    trunk: h => [h * .19, h * .078], depth: 5, taper: .64, bend: 16, jitter: 12, clumpDepth: 3,
-    kids: d => d === 0 ? 3 : d === 1 ? (rand() < .5 ? 3 : 2) : 2,
-    spread: d => [24, 30, 36, 42, 46][d],
-    ratio: d => d === 0 ? 1.0 : .75 + (rand() - .5) * .1,
-    tropism: (a, d) => a * (d < 2 ? .84 : .97),
-    clumpShape: 0.86, leafHref: '#maple', leafSize: .62,
+    base: [355, 850], top: 30, leafLen: 150,
+    limbs: [
+      [22, 20, [355, 850], [355, 600]],
+      [18, 12, [355, 600], [355, 440], [368, 300]],
+      [11, 8, [368, 300], [345, 250], [335, 210], [340, 150]],
+      [9, 6, [345, 255], [300, 210], [250, 175]],
+      [9, 6, [370, 275], [410, 220], [450, 180]], [6, 5, [400, 232], [392, 200]],
+      [11, 7, [355, 440], [300, 375], [250, 330], [170, 290]], [7, 5, [285, 360], [275, 320]], [6, 5, [215, 330], [178, 330]],
+      [10, 7, [360, 410], [430, 360], [490, 320], [545, 265]], [6, 5, [505, 318], [550, 322]], [6, 5, [430, 360], [425, 320]],
+      [12, 7, [350, 600], [300, 545], [255, 490], [130, 425]], [7, 5, [255, 490], [190, 500]], [6, 5, [248, 470], [238, 440]], [6, 5, [300, 550], [270, 545]],
+      [12, 7, [358, 600], [440, 505], [500, 470], [580, 395]], [7, 5, [500, 475], [555, 475]], [6, 5, [440, 525], [485, 530]], [6, 5, [445, 500], [440, 465]],
+    ],
   },
-  // Eastern redbud: short trunk splitting low into zig-zagging limbs; broad, rounded-flat crown
-  redbud: {
-    trunk: h => [h * .16, h * .08], depth: 5, taper: .66, bend: 26, jitter: 18, clumpDepth: 3,
-    kids: d => d === 0 ? 3 : 2,
-    spread: d => [52, 40, 36, 36, 38][d],
-    ratio: d => d === 0 ? 1.35 : .74 + (rand() - .5) * .12,
-    tropism: (a, d) => d < 2 ? clamp(a * 1.12, -78, 78) : a * .95,
-    clumpShape: 0.62, leafHref: '#redbud', leafSize: .5,
+  oak: {
+    base: [362, 860], top: 25, leafLen: 140,
+    limbs: [
+      [24, 20, [362, 860], [362, 530]],
+      [14, 9, [370, 620], [430, 560], [470, 540], [510, 540]], [8, 6, [510, 540], [590, 550]], [6, 5, [505, 540], [520, 515]], [6, 5, [495, 550], [515, 575]],
+      [18, 12, [362, 530], [400, 460], [385, 380], [345, 290]],
+      [10, 7, [345, 290], [300, 250], [260, 240], [200, 235]], [7, 5, [265, 240], [255, 205]],
+      [9, 6, [345, 290], [355, 240], [345, 210], [320, 165]], [7, 5, [352, 215], [385, 185]],
+      [10, 7, [390, 385], [410, 330], [460, 295], [510, 280]], [7, 5, [455, 300], [465, 260], [480, 225]],
+      [11, 7, [398, 465], [440, 445], [520, 425], [560, 385], [595, 355]], [7, 5, [520, 425], [600, 420]], [6, 5, [440, 445], [445, 425]],
+      [14, 9, [355, 530], [300, 470], [260, 465], [230, 460]],
+      [10, 7, [300, 465], [240, 390], [200, 360], [160, 355], [125, 370]], [7, 5, [160, 355], [135, 330]], [6, 5, [210, 360], [205, 340]],
+      [7, 6, [290, 455], [295, 415]],
+      [8, 6, [235, 460], [205, 490], [155, 515]], [6, 5, [240, 470], [230, 515]], [6, 5, [230, 460], [200, 445]],
+    ],
+  },
+  sycamore: {
+    base: [315, 860], top: 25, leafLen: 160,
+    limbs: [
+      [22, 18, [315, 860], [315, 510]],
+      [14, 7, [320, 625], [380, 555], [440, 470], [480, 440], [540, 435]], [8, 6, [480, 440], [520, 395], [545, 355]],
+      [6, 5, [455, 455], [445, 405]], [6, 5, [410, 525], [440, 520], [465, 522]],
+      [14, 7, [315, 510], [270, 460], [230, 440], [175, 425], [130, 405]],
+      [9, 6, [235, 440], [225, 385], [205, 300], [185, 210]], [7, 5, [215, 330], [150, 290]],
+      [6, 5, [190, 445], [175, 470]], [6, 5, [232, 372], [252, 362]],
+      [14, 10, [315, 500], [340, 420], [365, 340]],
+      [9, 7, [365, 340], [330, 255], [340, 160]], [7, 5, [330, 255], [290, 225], [258, 190]],
+      [9, 7, [365, 340], [420, 265], [470, 215]], [6, 5, [420, 265], [425, 215]],
+    ],
+  },
+  // tiers: [y of the tier's top at the trunk, half width, how far the tips droop]
+  pine: {
+    base: [250, 830], top: 25,
+    tiers: [[80, 75, 25], [140, 120, 45], [210, 178, 80], [315, 212, 95], [420, 232, 100], [525, 232, 95]],
   },
 };
 
-// One foliage clump: shadow → body → highlight, each a soft ellipse ringed with real leaf shapes
-function clumpShape(parent, cx, cy, rx, ry, href, leafS, seedR) {
-  const g = el('g', {}, parent);
-  const n = Math.max(6, Math.round(Math.PI * (rx + ry) / (19 * leafS * .85)));
-  el('ellipse', { cx: f1(cx), cy: f1(cy), rx: f1(rx * .84), ry: f1(ry * .84) }, g);
-  for (let i = 0; i < n; i++) {
-    const a = (i + seedR() * .5) / n * Math.PI * 2;
-    const px = cx + Math.cos(a) * rx * .7, py = cy + Math.sin(a) * ry * .7;
-    const rot = a / D2R + 90 + (seedR() - .5) * 30;
-    el('use', { href, transform: `translate(${f1(px)} ${f1(py)}) rotate(${rot.toFixed(0)}) scale(${(leafS * (.8 + seedR() * .35)).toFixed(3)})` }, g);
-  }
-  return g;
+// A tapered limb: a filled shape between two points, with a round end so joints look smooth
+function limbSeg(parent, ax, ay, bx, by, w0, w1) {
+  let tx = bx - ax, ty = by - ay; const m = Math.hypot(tx, ty) || 1; tx /= m; ty /= m;
+  const a = w0 / 2, b = w1 / 2;
+  el('path', { d: `M${f1(ax - ty * a)} ${f1(ay + tx * a)}L${f1(bx - ty * b)} ${f1(by + tx * b)}A${f1(b)} ${f1(b)} 0 0 0 ${f1(bx + ty * b)} ${f1(by - tx * b)}L${f1(ax + ty * a)} ${f1(ay - tx * a)}Z`, fill: BARK }, parent);
 }
-function blob(parent, cx, cy, rx, ry, r) {
-  const n = 7; let d = '';
-  const pts = [...Array(n)].map((_, i) => { const a = i / n * Math.PI * 2, k = .85 + r() * .3; return [cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k]; });
-  pts.forEach((p, i) => { const q = pts[(i + 1) % n], m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; d += (i ? '' : `M${f1((pts[n - 1][0] + p[0]) / 2)} ${f1((pts[n - 1][1] + p[1]) / 2)}`) + `Q${f1(p[0])} ${f1(p[1])} ${f1(m[0])} ${f1(m[1])}`; });
-  return el('path', { d: d + 'Z' }, parent);
+
+// The traced branches start roughly where they meet their parent. Move each start onto the nearest
+// point of the centre line of the branch it grows from, so no branch floats free.
+function attachLimbs(limbs) {
+  const out = limbs.map(l => [l[0], l[1], ...l.slice(2).map(p => [...p])]);
+  out.forEach((l, i) => {
+    if (!i) return;                                   // the trunk grows from the ground
+    const q = l[2]; let best = Infinity, at = q;
+    out.forEach((m, j) => {
+      if (j >= i) return;                             // parents are listed before their branches
+      for (let n = 2; n < m.length - 1; n++) {
+        const a = m[n], b = m[n + 1], dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy;
+        const u = L2 ? clamp(((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / L2) : 0;
+        const p = [a[0] + dx * u, a[1] + dy * u], d = Math.hypot(q[0] - p[0], q[1] - p[1]);
+        if (d < best) { best = d; at = p; }
+      }
+    });
+    l[2] = at;
+  });
+  return out;
 }
 
 function growTree(t, sg) {
-  const P = SPECIES[t.type], { x, y, h } = t, segs = [], twigs = [], groups = [];
-  function grow(sx, sy, ang, len, w, d, grp) {
-    const bend = (rand() - .5) * P.bend;
-    const ex = sx + Math.sin(ang * D2R) * len, ey = sy - Math.cos(ang * D2R) * len;
-    const mx = sx + Math.sin((ang + bend) * D2R) * len * .5, my = sy - Math.cos((ang + bend) * D2R) * len * .5;
-    segs.push({ sx, sy, mx, my, ex, ey, w, d, ang });
-    if (d === P.clumpDepth) { grp = { tips: [], twigs: [] }; groups.push(grp); }
-    if (grp) grp.tips.push([ex, ey]);
-    if (d >= P.depth - 2) { const tw = { sx, sy, ex, ey, ang, d }; twigs.push(tw); if (grp) grp.twigs.push(tw); }
-    if (d >= P.depth) return;
-    const n = P.kids(d);
+  const T = TRACE[t.type], { x, y, h } = t, k = h / (T.base[1] - T.top);
+  const limbs = attachLimbs(T.limbs);
+  const P = ([X, Y]) => [x + (X - T.base[0]) * k, y + (Y - T.base[1]) * k];
+  const branchG = el('g', {}, sg), snowG = el('g', {}, sg), leafG = el('g', {}, sg);
+  limbs.forEach(([w0, w1, ...pts]) => {
+    const p = pts.map(P), n = p.length - 1;
     for (let i = 0; i < n; i++) {
-      const f = n === 1 ? 0 : i / (n - 1) - .5;
-      const a = P.tropism(ang + f * 2 * P.spread(d) + (rand() - .5) * P.jitter, d);
-      grow(ex, ey, a, len * P.ratio(d), w * P.taper, d + 1, grp);
+      const wa = (w0 + (w1 - w0) * i / n) * k, wb = (w0 + (w1 - w0) * (i + 1) / n) * k;
+      limbSeg(branchG, p[i][0], p[i][1], p[i + 1][0], p[i + 1][1], wa, wb);
+      const ang = Math.atan2(p[i + 1][0] - p[i][0], p[i][1] - p[i + 1][1]) / D2R;
+      if (Math.abs(ang) > 30 && Math.abs(ang) < 120)   // snow settles on limbs that aren't too steep
+        snowBits.push(el('path', { d: `M${f1(p[i][0])} ${f1(p[i][1] - wa * .5)}L${f1(p[i + 1][0])} ${f1(p[i + 1][1] - wb * .5)}`, fill: 'none', stroke: SNOW, 'stroke-width': f1(Math.max(.8, wb * .6)), 'stroke-linecap': 'round' }, snowG));
     }
-  }
-  const [tl, tw] = P.trunk(h);
-  grow(x, y, (rand() - .5) * 4, tl, tw, 0, null);
-
-  const bark = t.type === 'redbud' ? '#4f3a33' : '#5f4130';
-  const branchG = el('g', {}, sg), snowG = el('g', {}, sg), looseG = el('g', {}, sg), crownG = el('g', {}, sg);
-  el('path', { d: `M${x - tw * 1.25} ${y}Q${x - tw * .6} ${y - tw * .5} ${x - tw * .5} ${y - tw * 2.2}L${x + tw * .5} ${y - tw * 2.2}Q${x + tw * .6} ${y - tw * .5} ${x + tw * 1.25} ${y}Z`, fill: bark }, branchG);
-  segs.forEach(g => {
-    const d = `M${f1(g.sx)} ${f1(g.sy)}Q${f1(g.mx)} ${f1(g.my)} ${f1(g.ex)} ${f1(g.ey)}`;
-    el('path', { d, fill: 'none', stroke: bark, 'stroke-width': Math.max(.55, g.w).toFixed(2), 'stroke-linecap': 'round' }, branchG);
-    if (g.d <= 3 && Math.abs(g.ang) > 22)
-      snowBits.push(el('path', { d, fill: 'none', stroke: '#fff', 'stroke-width': Math.max(.6, g.w * .55).toFixed(2), 'stroke-linecap': 'round', transform: `translate(0 ${(-g.w * .55).toFixed(2)})` }, snowG));
   });
-
-  // Loose leaves hang from the twigs by their stems. They show at the crown's edge in summer,
-  // and they are what is left once the clumps thin out (autumn) or before they fill in (spring).
-  const base = h / 125, leafS = base * P.leafSize;
-  const addLeaf = (kind, href, px, py, rot, sc, grp) => {
-    const b = { node: el('use', { href, class: 'leafu' }, looseG), kind, type: t.type, px, py, rot, s: sc, u: rand(), c: rand(), c2: rand(), dark: rand() < .35, k: -1, grp };
-    leaves.push(b); return b;
+  const len = LEAF_LEN[t.type], s = T.leafLen * k / len * GROWTH.size;
+  const add = (px, py, rot, sc) => {
+    const node = el('use', { href: '#leaf-' + t.type, class: 'leafu' }, leafG);
+    leaves.push({ node, type: t.type, px, py, rot, s: sc, u: rand(), c: rand(), c2: rand(), dark: rand() < .3, k: -1 });
   };
-  groups.forEach(grp => grp.twigs.forEach(tg => {
-    for (let i = 0; i < 3; i++) {
-      const f = i === 0 ? 1 : 1 - i * .3;
-      const px = tg.sx + (tg.ex - tg.sx) * f, py = tg.sy + (tg.ey - tg.sy) * f;
-      const off = i === 0 ? (rand() - .5) * 30 : (i % 2 ? 1 : -1) * (35 + rand() * 30);
-      let rot = tg.ang + off;
-      if (rot > 120) rot = 120 + (rot - 120) * .3;
-      if (rot < -120) rot = -120 + (rot + 120) * .3;
-      addLeaf('leaf', P.leafHref, px, py, rot, leafS * (.85 + rand() * .3), grp);
+  limbs.slice(1).forEach(([w0, w1, ...pts]) => {
+    // small leaves along each limb, alternating sides, plus one at the tip
+    const p = pts.map(P), seg = [];
+    let total = 0;
+    for (let i = 0; i < p.length - 1; i++) { const d = Math.hypot(p[i + 1][0] - p[i][0], p[i + 1][1] - p[i][1]); seg.push([total, d, i]); total += d; }
+    const at = dd => { const [t0, d, i] = seg.find(([t0, d]) => dd <= t0 + d + 1e-6) || seg[seg.length - 1]; const f = Math.min(1, (dd - t0) / d);
+      return [p[i][0] + (p[i + 1][0] - p[i][0]) * f, p[i][1] + (p[i + 1][1] - p[i][1]) * f, Math.atan2(p[i + 1][0] - p[i][0], p[i][1] - p[i + 1][1]) / D2R]; };
+    const place = (qx, qy, ang, sc) => add(qx + Math.sin(ang * D2R) * len * sc / 2, qy - Math.cos(ang * D2R) * len * sc / 2, ang, sc);
+    let side = rand() < .5 ? -1 : 1;
+    for (let dd = total * GROWTH.from; dd < total - 1; dd += GROWTH.step * h * (.8 + rand() * .4)) {
+      const [qx, qy, dir] = at(dd);
+      place(qx, qy, dir + side * (40 + rand() * 25), s * (.8 + rand() * .4)); side = -side;
     }
-  }));
-  if (t.type === 'redbud') segs.forEach(g => {
-    if (g.d < 1) return;
-    const n = Math.max(1, Math.round(Math.hypot(g.ex - g.sx, g.ey - g.sy) / 4));
-    for (let i = 0; i < n; i++) {
-      const f = (i + .5) / n;
-      addLeaf('flower', '#rbflower', g.sx + (g.ex - g.sx) * f, g.sy + (g.ey - g.sy) * f, g.ang + (i % 2 ? 70 : -70) + (rand() - .5) * 40, base * (.75 + rand() * .35), null);
-    }
+    const [tx, ty, dir] = at(total);
+    place(tx, ty, dir + (rand() - .5) * 20, s * (.95 + rand() * .2));
   });
-
-  // Foliage clumps: one per scaffold branch, sized to cover that branch's twigs, plus a fill clump
-  const all = twigs.map(t => [t.ex, t.ey]);
-  const mean = pts => pts.reduce((a, p) => [a[0] + p[0] / pts.length, a[1] + p[1] / pts.length], [0, 0]);
-  const [mx, my] = mean(all);
-  const spanX = Math.max(...all.map(p => Math.abs(p[0] - mx)));
-  const defsC = [{ cx: mx, cy: my + h * .04, rx: spanX * .48, ry: spanX * .46 * P.clumpShape, core: true }];
-  groups.forEach(grp => {
-    const [cx, cy] = mean(grp.tips);
-    const r = Math.max(...grp.tips.map(p => Math.hypot(p[0] - cx, (p[1] - cy) / P.clumpShape))) * .7 + 7 * base;
-    defsC.push({ cx, cy, rx: r, ry: r * P.clumpShape, grp });
-  });
-  defsC.sort((a, b) => (a.core ? -1 : b.core ? 1 : a.cy - b.cy));
-  defsC.forEach(c => {
-    const cg = el('g', { class: 'leafu' }, crownG);
-    const sr = rng(Math.floor(rand() * 1e9));
-    const sh = clumpShape(cg, c.cx + c.rx * .05, c.cy + c.ry * .16, c.rx, c.ry, P.leafHref, leafS, sr);
-    const bd = clumpShape(cg, c.cx, c.cy, c.rx * .97, c.ry * .95, P.leafHref, leafS, sr);
-    const hl = blob(cg, c.cx - c.rx * .28, c.cy - c.ry * .36, c.rx * .36, c.ry * .26, sr);
-    clumps.push({ node: cg, sh, bd, hl, type: t.type, ...c, u: c.core ? .42 : rand(), c: rand(), c2: rand() });
-  });
-  pileEls.push({ type: t.type, node: el('ellipse', { cx: x + 3, cy: y + 3, rx: h * .42, ry: h * .045 }, piles) });
 }
 
-/* Eastern white pine */
-function padPath(cx, cy, w, ht, r, side) {
-  // a horizontal plate of needles: lumpy top, needle-fringed underside, tip turned slightly up
-  const l = cx - w / 2, rr = cx + w / 2, up = ht * .5;
-  const lt = side < 0 ? up : 0, rt = side > 0 ? up : 0;
-  let d = `M${f1(l)} ${f1(cy - lt)}`;
-  const bumps = 2 + Math.floor(r() * 2);
-  for (let i = 0; i < bumps; i++) {
-    const x0 = l + w * i / bumps, x1 = l + w * (i + 1) / bumps;
-    const yb = cy - ht * (.75 + r() * .45);
-    const y1 = cy - (i === bumps - 1 ? rt : ht * .25);
-    d += `Q${f1((x0 + x1) / 2)} ${f1(yb - ht * .35)} ${f1(x1)} ${f1(y1)}`;
-  }
-  const n = Math.max(6, Math.round(w / 2.2));
-  for (let i = 1; i <= n; i++) {
-    const xx = rr - w * i / n, base = cy - (side > 0 ? rt : lt) * (1 - Math.abs(i / n - (side > 0 ? 0 : 1)));
-    const yy = i % 2 ? cy + ht * (.3 + r() * .35) : cy + ht * .02;
-    d += `L${f1(xx)} ${f1(Math.max(yy, base))}`;
-  }
-  return d + 'Z';
+/* Pine: a straight trunk to the tip; each tier is a pair of drooping branches with long needle
+   strands hanging from their undersides and short ones along the top */
+function needle(parent, x0, y0, ang, len, w, fill) {
+  const ex = x0 + Math.sin(ang * D2R) * len, ey = y0 - Math.cos(ang * D2R) * len;
+  const nx = Math.cos(ang * D2R) * w / 2, ny = Math.sin(ang * D2R) * w / 2;
+  const mx = (x0 + ex) / 2, my = (y0 + ey) / 2;
+  el('path', { d: `M${f1(x0 - nx)} ${f1(y0 - ny)}Q${f1(mx - nx * 1.2)} ${f1(my - ny * 1.2)} ${f1(ex)} ${f1(ey)}Q${f1(mx + nx * 1.2)} ${f1(my + ny * 1.2)} ${f1(x0 + nx)} ${f1(y0 + ny)}Z`, fill }, parent);
 }
-function growPine(t, sg, g) {
-  // Eastern white pine: tall straight leader; a few widely spaced tiers of long, level limbs;
-  // each limb carries a soft, cloud-like plate of needles; uneven, slightly one-sided crown
-  const { x, y, h } = t;
-  const topX = x + h * (rand() - .5) * .06;
-  el('path', { d: `M${x - h * .034} ${y}L${topX - h * .007} ${y - h}L${topX + h * .007} ${y - h}L${x + h * .034} ${y}Z`, fill: '#56402f' }, g);
-  const branchG = el('g', {}, sg), padG = el('g', {}, sg);
-  const pads = [];
-  const tiers = []; for (let f = .28 + rand() * .04; f < .86; f += .075 + rand() * .045) tiers.push(f);
-  const bias = rand() < .5 ? -1 : 1;
-  tiers.forEach((f, wi) => {
-    const by = y - f * h, bx = x + (topX - x) * f, taper = 1.12 - (f - .3) * 1.2;
-    [-1, 1].forEach(side => {
-      if (rand() < (side === bias ? .08 : .22) && wi > 0 && wi < tiers.length - 1) return;
-      const len = h * (.22 + rand() * .16) * taper * (side === bias ? 1.15 : .88);
-      const lift = -.06 + f * .32;
-      const ex = bx + side * len, ey = by - len * (lift + (rand() - .5) * .08);
-      el('path', { d: `M${f1(bx)} ${f1(by)}Q${f1(bx + side * len * .5)} ${f1(by - len * .03)} ${f1(ex)} ${f1(ey)}`, fill: 'none', stroke: '#56402f', 'stroke-width': Math.max(1, h * .014 * taper).toFixed(2), 'stroke-linecap': 'round' }, branchG);
-      // needle plate covers the outer ~75% of the limb, thickest near the tip
-      pads.push({ x0: bx + side * len * .06, x1: ex + side * len * .18, y0: by + h * .006, y1: ey + h * .004, ht: h * (.06 + rand() * .018) * (.75 + taper * .35), side });
-      // smaller plates layered just above, so each tier reads as a soft, thick cloud of needles
-      pads.push({ x0: bx + side * len * .2, x1: ex - side * len * .02, y0: by - h * .04, y1: ey - h * .035, ht: h * .045, side });
-    });
-  });
-  // leader: a few small plates near the top
-  for (let k = 0; k < 4; k++) {
-    const f = .86 + k * .04, side = k % 2 ? 1 : -1, cx = x + (topX - x) * f;
-    pads.push({ x0: cx - side * h * .035, x1: cx + side * h * (.1 - k * .02), y0: y - f * h, y1: y - f * h - h * .01, ht: h * .05, side });
-  }
-  pads.sort((a, b) => a.y0 - b.y0);
-  pads.forEach(p => {
-    const c = pick(PAL.pine, rand()), pg = el('g', {}, padG);
-    const P = (dy, sc, htk) => plate(p, dy, sc, htk);
-    el('path', { d: P(p.ht * .3, 1, 1), fill: shade(c) }, pg);
-    el('path', { d: P(0, .97, .95), fill: c }, pg);
-    el('path', { d: P(-p.ht * .35, .7, .55), fill: light(c), opacity: .7 }, pg);
-    snowBits.push(el('path', { d: P(-p.ht * .55, .8, .4), fill: '#ffffff' }, pg));
-  });
-}
-// a lumpy needle plate between (x0,y0) and (x1,y1): rounded lumps on top, fine needle fringe underneath
-function plate(p, dy, sc, htk) {
-  const r = rng(Math.round(p.x0 * 13 + p.y0 * 7));
-  const mxp = (p.x0 + p.x1) / 2, wx = (p.x1 - p.x0) * sc;
-  const ax = mxp - wx / 2, bx = mxp + wx / 2, ay = p.y0 + dy, by = p.y1 + dy, ht = p.ht * htk;
-  const lumps = Math.max(3, Math.round(Math.abs(wx) / (p.ht * 1.1)));
-  const at = f => [ax + (bx - ax) * f, ay + (by - ay) * f];
-  let d = `M${f1(ax)} ${f1(ay)}`;
-  for (let i = 0; i < lumps; i++) {
-    const [x2, y2] = at((i + 1) / lumps), [xm, ym] = at((i + .5) / lumps);
-    const bump = ht * (.42 + r() * .22) * (1 - Math.abs((i + .5) / lumps - .55) * .5);
-    d += `Q${f1(xm)} ${f1(ym - bump * 2)} ${f1(x2)} ${f1(y2 - (i === lumps - 1 ? ht * .15 : 0))}`;
-  }
-  const n = Math.max(6, Math.round(Math.abs(wx) / 2.6));
-  for (let i = 1; i <= n; i++) {
-    const [xx, yy] = at(1 - i / n), edge = Math.sin(Math.PI * (1 - i / n));
-    d += `L${f1(xx)} ${f1(yy + (i % 2 ? ht * (.12 + r() * .16) * (.4 + edge) : ht * .06))}`;
-  }
-  return d + 'Z';
+function growPine(t, sg) {
+  const T = TRACE.pine, { x, y, h } = t, k = h / (T.base[1] - T.top);
+  const Y = v => y + (v - T.base[1]) * k;
+  const trunkG = el('g', {}, sg), needleG = el('g', {}, sg), snowG = el('g', {}, sg);
+  el('path', { d: `M${f1(x - 11 * k)} ${y}L${f1(x - 5 * k)} ${f1(y - h + 30 * k)}L${f1(x + 5 * k)} ${f1(y - h + 30 * k)}L${f1(x + 11 * k)} ${y}Z`, fill: BARK }, trunkG);
+  const col = PAL.pine[0], dark = mix(col, '#14251a', .25);
+  const tier = (ty, hw, drop, side) => {
+    // the branch arcs out and droops toward its tip
+    const S = [x, Y(ty)], C = [x + side * hw * .45 * k, Y(ty + drop * .2)], E = [x + side * hw * k, Y(ty + drop)];
+    const at = s => { const u = 1 - s; return [u * u * S[0] + 2 * u * s * C[0] + s * s * E[0], u * u * S[1] + 2 * u * s * C[1] + s * s * E[1]]; };
+    const dir = s => { const u = 1 - s; return Math.atan2(2 * u * (C[0] - S[0]) + 2 * s * (E[0] - C[0]), -(2 * u * (C[1] - S[1]) + 2 * s * (E[1] - C[1]))) / D2R; };
+    const n = Math.max(3, Math.round(hw / 26));
+    for (let i = 1; i <= n; i++) {
+      const s = i / (n + .4), [px, py] = at(s), a = dir(s), L = (100 - 45 * s) * k * Math.min(1, hw / 120 + .3);
+      needle(needleG, px, py, a + side * 42, L, 12 * k, dark);       // long strand hanging below
+      needle(needleG, px, py, a - side * 30, L * .45, 11 * k, col);  // short needles on top
+    }
+    // the branch itself, thick at the trunk and fading to a point
+    const p = [0, .25, .5, .75, 1].map(at);
+    let d = '', w0 = 15 * k * Math.min(1, hw / 150 + .4);
+    p.forEach(([px, py], i) => { const w = w0 * (1 - i / 4) + .4, a = dir(i / 4) * D2R; d += `${i ? 'L' : 'M'}${f1(px - Math.cos(a) * w / 2)} ${f1(py - Math.sin(a) * w / 2)}`; });
+    [...p].reverse().forEach(([px, py], j) => { const i = 4 - j, w = w0 * (1 - i / 4) + .4, a = dir(i / 4) * D2R; d += `L${f1(px + Math.cos(a) * w / 2)} ${f1(py + Math.sin(a) * w / 2)}`; });
+    el('path', { d: d + 'Z', fill: col }, needleG);
+    snowBits.push(el('path', { d: `M${f1(S[0])} ${f1(S[1] - w0 * .45)}Q${f1(C[0])} ${f1(C[1] - w0 * .45)} ${f1(E[0])} ${f1(E[1] - .6)}`, fill: 'none', stroke: SNOW, 'stroke-width': f1(w0 * .7), 'stroke-linecap': 'round' }, snowG));
+  };
+  T.tiers.forEach(([ty, hw, drop]) => [-1, 1].forEach(side => tier(ty, hw, drop, side)));
+  // the tuft at the very top
+  [-14, 0, 14].forEach(a => needle(needleG, x, Y(T.top + 70), a, 70 * k, 12 * k, col));
 }
 
 TREES.forEach((t, ti) => {
   rand = rng(101 + ti * 7919);   // each tree has its own fixed shape
   const g = el('g', {}, treesG);
   const sg = el('g', { class: 'sway ' + ['', 'b', 'c'][ti % 3], style: `transform-origin:${t.x}px ${t.y}px` }, g);
-  if (t.type === 'pine') growPine(t, sg, g); else growTree(t, sg);
+  if (t.type === 'pine') growPine(t, sg); else growTree(t, sg);
 });
+groundLine();
 rand = rng(5);
-
-/* ---------- Grass & flowers ---------- */
-const grassGroups = ['', 'b', 'c'].map(c => el('g', { class: 'grass ' + c }, grassG));
-const groundY = x => 199 + Math.sin(x / 210) * 2.5 - Math.sin(x / 600) * 2;
-for (let i = 0; i < 300; i++) {
-  const x = i * (W / 300) + rand() * 4, y = groundY(x) + 4 + rand() * 18, bh = 4 + rand() * 5, lean = (rand() - .5) * 4;
-  el('path', { d: `M${f1(x)} ${f1(y)} Q${f1(x + lean / 2)} ${f1(y - bh / 2)} ${f1(x + lean)} ${f1(y - bh)}`, fill: 'none', 'stroke-width': 1.4, 'stroke-linecap': 'round', class: 'blade' }, grassGroups[i % 3]);
-}
-const flowers = [];
-for (let i = 0; i < 40; i++) {
-  const x = rand() * W, y = groundY(x) + 6 + rand() * 14;
-  const f = el('g', {}, flowersG);
-  el('circle', { cx: x, cy: y, r: 1.8 + rand() * .8, class: 'petal' }, f);
-  el('circle', { cx: x, cy: y, r: .7, fill: '#f4c542' }, f);
-  flowers.push({ g: f, c: rand(), u: rand() });
-}
 
 /* ---------- Season state ---------- */
 function autoSeason(d = new Date()) {
@@ -344,89 +297,37 @@ let state = autoSeason(), mode = 'auto';
 const q = new URLSearchParams(location.search);
 if (q.get('season')) { mode = q.get('season'); state = { season: mode, p: q.has('p') ? +q.get('p') : .5 }; }
 
-// How far each leaf/clump has turned in autumn (staggered so trees change unevenly)
+// leaves turn unevenly through autumn, then drop
 const turnAmt = (p, c2) => clamp(p * 2.3 - c2 * .9);
-const autumnCol = (b, rb) => mix(pick(rb ? PAL.lateSummer : PAL.lateSummer, b.c), pick(rb ? PAL.redbudAutumn : PAL.autumn, b.c), turnAmt(state.p, b.c2));
-
-function clumpLook(c, s, p) {
-  const rb = c.type === 'redbud';
-  if (s === 'winter') return null;
-  if (s === 'summer') return pick(rb ? PAL.redbudSummer : PAL.summerGreen, c.c);
-  if (s === 'spring') {
-    const dens = rb ? (p - .55) / .35 : (p - .38) / .45;
-    return c.u < dens ? pick(rb ? PAL.redbudSpring : PAL.springGreen, c.c) : null;
-  }
-  const dens = 1 - Math.pow(p, 1.1) * 1.08;    // whole clumps drop out as autumn goes on
-  return c.u < dens ? autumnCol(c, rb) : null;
-}
 function leafLook(b, s, p) {
-  const rb = b.type === 'redbud';
-  if (b.kind === 'flower') {
-    if (s !== 'spring') return null;
-    const dens = p < .45 ? Math.min(1, .25 + p * 2.2) : Math.max(0, 1 - (p - .45) / .2);
-    return b.u < dens ? { f: pick(PAL.redbudFlower, b.c), k: p < .12 ? .7 : 1 } : null;
-  }
+  const pal = PAL[b.type];
   if (s === 'winter') return null;
-  if (s === 'summer') return b.u < .92 ? { f: pick(rb ? PAL.redbudSummer : PAL.summerGreen, b.c) } : null;
+  if (s === 'summer') return { f: pick(pal.summer, b.c) };
   if (s === 'spring') {
-    if (rb) { const dens = (p - .35) / .4; return b.u < dens ? { f: pick(PAL.redbudSpring, b.c), k: .45 + .55 * clamp((p - .35) * 2) } : null; }
-    if (p < .18) return b.u < .4 ? { f: pick(PAL.mapleFlower, b.c), k: .4 } : null;
-    const dens = .3 + .7 * clamp((p - .18) * 2);
-    return b.u < dens ? { f: pick(PAL.springGreen, b.c), k: .45 + .55 * clamp((p - .1) * 1.6) } : null;
+    if (b.type === 'maple' && p < .18) return b.u < .5 ? { f: pick(pal.flower, b.c), k: .4 } : null;
+    const late = b.type === 'oak' ? .12 : 0;            // oaks leaf out a little later
+    const dens = .25 + .75 * clamp((p - .1 - late) * 2.2);
+    return b.u < dens ? { f: pick(pal.spring, b.c), k: .45 + .55 * clamp((p - .08 - late) * 1.8) } : null;
   }
-  const dens = 1 - .97 * Math.pow(p, 1.35);
-  return b.u < dens ? { f: autumnCol(b, rb) } : null;
+  const dens = 1 - .97 * Math.pow(p, b.type === 'oak' ? 1.8 : 1.3);  // oaks hold their leaves longer
+  return b.u < dens ? { f: mix(pick(pal.summer, b.c), pick(pal.autumn, b.c), turnAmt(p, b.c2)) } : null;
 }
 
-let leafDensity = 1;
 function apply() {
   const { season: s, p } = state;
-  document.body.dataset.season = s;
-  skyTop.setAttribute('stop-color', SKY[s][0]); skyBot.setAttribute('stop-color', SKY[s][1]);
-  let land = LAND[s];
-  if (s === 'autumn') land = land.map((c, i) => mix(EARLY_AUTUMN[i], c, Math.min(1, p * 1.4)));
-  [ridgeFar, ridgeMid, hill, front].forEach((e, i) => e.setAttribute('fill', land[i]));
-  const sunC = { spring: '#fff3b0', summer: '#ffe26a', autumn: '#ffc56b', winter: '#f4f6f8' }[s];
-  sun.setAttribute('fill', sunC); glowIn.setAttribute('stop-color', sunC);
-  [sun, sunGlow].forEach(e => e.setAttribute('cy', s === 'autumn' ? 62 : s === 'winter' ? 68 : 50));
-  clouds.querySelectorAll('.cloudFill').forEach(c => c.setAttribute('fill', s === 'winter' ? '#e3e8ee' : '#ffffff'));
-  birds.style.opacity = (s === 'spring' || s === 'summer') ? 1 : 0;
 
-  let on = 0, total = 0;
-  clumps.forEach(c => {
-    const col = clumpLook(c, s, p);
-    c.on = !!col;
-    if (col) { c.sh.setAttribute('fill', shade(col)); c.bd.setAttribute('fill', col); c.hl.setAttribute('fill', light(col)); c.col = col; }
-    c.node.style.opacity = col ? 1 : 0;
-  });
   leaves.forEach(b => {
     const L = leafLook(b, s, p);
-    if (b.kind === 'leaf') total++;
     b.on = !!L;
     if (L) {
-      if (b.kind === 'leaf') on++;
       const k = L.k || 1;
-      if (k !== b.k) { b.node.setAttribute('transform', `translate(${f1(b.px)} ${f1(b.py)}) rotate(${b.rot.toFixed(0)}) scale(${(b.s * k).toFixed(3)})`); b.k = k; }
-      b.node.setAttribute('fill', b.dark ? mix(L.f, '#1c2a1e', .18) : L.f);
+      if (k !== b.k) { b.node.setAttribute('transform', `translate(${f1(b.px)} ${f1(b.py)}) rotate(${b.rot.toFixed(0)}) scale(${(b.s * k).toFixed(3)}) translate(0 ${LEAF_LEN[b.type] / 2})`); b.k = k; }
+      b.node.setAttribute('fill', b.dark ? mix(L.f, '#1c2a1e', .15) : L.f);
       b.col = L.f;
       b.node.style.opacity = 1;
     } else b.node.style.opacity = 0;
   });
-  leafDensity = on / total;
   snowBits.forEach(n => n.style.opacity = s === 'winter' ? .95 : 0);
-  pileEls.forEach(({ type, node }) => {
-    if (s === 'autumn') { node.setAttribute('fill', type === 'redbud' ? '#d9b23a' : '#d9742c'); node.style.opacity = Math.min(.85, p * 1.1); }
-    else if (s === 'spring' && type === 'redbud') { node.setAttribute('fill', '#d8559c'); node.style.opacity = Math.max(0, Math.min(p, .6 - p)) * 1.2; }
-    else node.style.opacity = 0;
-  });
-  const blade = { spring: '#5fae46', summer: '#4b973d', autumn: mix('#7f9c3e', '#a68f45', p), winter: '#c8d3cf' }[s];
-  grassG.querySelectorAll('.blade').forEach(b => b.setAttribute('stroke', blade));
-  grassG.style.opacity = s === 'winter' ? .35 : 1;
-  flowers.forEach(f => {
-    const show = (s === 'spring' && f.u < p) || (s === 'summer' && f.u < .8);
-    f.g.querySelector('.petal').setAttribute('fill', s === 'spring' ? (f.c < .5 ? '#ffffff' : '#c9b3f0') : pick(['#ffffff', '#f6d84a', '#c9a7ef', '#f39bb6'], f.c));
-    f.g.style.opacity = show ? 1 : 0;
-  });
 
   document.querySelectorAll('.seasons button').forEach(btn => btn.setAttribute('aria-pressed', btn.dataset.s === mode));
   if (prog) prog.value = p;
@@ -447,9 +348,8 @@ if (prog) prog.addEventListener('input', () => {
 });
 const yr = document.getElementById('yr'); if (yr) yr.textContent = new Date().getFullYear();
 
-/* ---------- Particles: falling leaves, redbud petals, snow ---------- */
+/* ---------- Particles: falling snow ---------- */
 const cv = document.getElementById('fx'), ctx = cv.getContext('2d');
-const MAPLE_P = new Path2D(MAPLE), REDBUD_P = new Path2D(REDBUD), PETAL_P = new Path2D('M0-4C2.4-3 2.8 1.6 0 4C-2.8 1.6-2.4-3 0-4Z');
 const particles = [];
 let k = 1, ox = 0, oy = 0, vx0 = 0, vx1 = W, dpr = 1;
 function resize() {
@@ -460,42 +360,18 @@ function resize() {
 }
 addEventListener('resize', resize); resize();
 
-// leaves fall from wherever there is foliage right now: a loose leaf or the edge of a clump
-function fallPoint(kind) {
-  for (let tries = 0; tries < 16; tries++) {
-    if (kind === 'leaf' && Math.random() < .5) {
-      const c = clumps[Math.floor(Math.random() * clumps.length)];
-      if (c.on && c.type !== 'pine') { const a = Math.random() * Math.PI * 2; return { x: c.cx + Math.cos(a) * c.rx * .8, y: c.cy + Math.sin(a) * c.ry * .8, col: c.col, type: c.type }; }
-      continue;
-    }
-    const b = leaves[Math.floor(Math.random() * leaves.length)];
-    if (b.on && b.kind === kind) return { x: b.px, y: b.py, col: b.col, type: b.type };
-  }
-  return null;
-}
-const landY = x => Math.min(H - 2, groundY(x) + 2 + Math.random() * 18);
+const landY = () => GROUND - .8;
 function spawn(s) {
-  if (s === 'autumn') {
-    const f = fallPoint('leaf'); if (!f) return;
-    particles.push({ kind: 'leaf', shape: f.type === 'redbud' ? REDBUD_P : MAPLE_P, x: f.x, y: f.y - 8, vy: 11 + Math.random() * 9, vx: 3 + Math.random() * 6, sz: .5 + Math.random() * .25, rot: Math.random() * 6, vr: (Math.random() - .5) * 3, ph: Math.random() * 6, col: f.col, land: landY(f.x), a: 1 });
-  } else if (s === 'spring') {
-    const f = fallPoint('flower'); if (!f) return;
-    particles.push({ kind: 'petal', x: f.x, y: f.y, vy: 7 + Math.random() * 6, vx: 8 + Math.random() * 8, sz: .45 + Math.random() * .25, rot: Math.random() * 6, vr: (Math.random() - .5) * 4, ph: Math.random() * 6, col: pick(PAL.redbudFlower, Math.random()), land: landY(f.x), a: 1 });
-  } else if (s === 'winter') {
+  if (s === 'winter') {  } else if (s === 'winter') {
     const x = vx0 - 20 + Math.random() * (vx1 - vx0 + 40);
     particles.push({ kind: 'snow', x, y: -6 - Math.random() * 20, vy: 10 + Math.random() * 14, vx: 2, sz: .8 + Math.random() * 1.6, ph: Math.random() * 6, land: landY(x), a: .9 });
-  } else {
-    const x = vx0 + Math.random() * (vx1 - vx0);
-    particles.push({ kind: 'mote', x, y: 130 + Math.random() * 70, vy: -3 - Math.random() * 3, vx: 4, sz: 1 + Math.random(), ph: Math.random() * 6, life: 0, a: 0 });
   }
 }
 function rate() {
   const { season: s, p } = state;
   const wide = (vx1 - vx0) / W;
-  if (s === 'autumn') return wide * (leafDensity > .03 ? .6 + 3.4 * p : .2);
-  if (s === 'spring') return p > .65 ? 0 : .3 + 1.2 * Math.min(1, p * 2);
   if (s === 'winter') return wide * (7 + 8 * Math.sin(Math.PI * p));
-  return wide * .8;
+  return 0;
 }
 let last = performance.now(), acc = 0, visible = true;
 new IntersectionObserver(e => visible = e[0].isIntersecting).observe(cv);
@@ -503,20 +379,13 @@ function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   if (visible && !document.hidden) {
     acc += rate() * dt;
-    while (acc > 1 && particles.length < 220) { spawn(state.season); acc--; }
+    while (acc > 1 && particles.length < 200) { spawn(state.season); acc--; }
     if (acc > 1) acc = 0;
     ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * ox, dpr * oy);
     ctx.clearRect(vx0 - 50, -50, vx1 - vx0 + 100, H + 100);
     const t = now / 1000;
     for (let i = particles.length - 1; i >= 0; i--) {
       const q = particles[i];
-      if (q.kind === 'mote') {
-        q.life += dt; q.a = Math.min(1, q.life) * Math.max(0, 1 - (q.life - 6) / 2);
-        q.x += (q.vx + Math.sin(t + q.ph) * 5) * dt; q.y += q.vy * dt;
-        if (q.life > 8) { particles.splice(i, 1); continue; }
-        ctx.globalAlpha = q.a * .8; ctx.fillStyle = '#fff6c4';
-        ctx.beginPath(); ctx.arc(q.x, q.y, q.sz, 0, 7); ctx.fill(); continue;
-      }
       if (!q.landed) {
         q.x += (q.vx + Math.sin(t * 1.6 + q.ph) * (q.kind === 'snow' ? 6 : 16)) * dt;
         q.y += q.vy * dt; if (q.rot !== undefined) q.rot += q.vr * dt;
@@ -528,12 +397,12 @@ function frame(now) {
       if (q.x > vx1 + 40) { particles.splice(i, 1); continue; }
       ctx.globalAlpha = Math.max(0, q.a);
       if (q.kind === 'snow') {
-        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(q.x, q.y, q.sz, 0, 7); ctx.fill();
+        ctx.fillStyle = SNOW; ctx.beginPath(); ctx.arc(q.x, q.y, q.sz, 0, 7); ctx.fill();
       } else {
         ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.rot);
         ctx.scale(q.sz, q.sz * (q.landed ? .5 : .3 + .7 * Math.abs(Math.cos(t * 2.4 + q.ph))));
-        ctx.translate(0, q.kind === 'leaf' ? 9 : 0);
-        ctx.fillStyle = q.col; ctx.fill(q.kind === 'leaf' ? q.shape : PETAL_P);
+        ctx.translate(0, q.half);
+        ctx.fillStyle = q.col; ctx.fill(q.shape);
         ctx.restore();
       }
     }
@@ -542,5 +411,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 apply();
+// turn on the season-change fades only after the first paint, so the page never loads with black leaves
+requestAnimationFrame(() => requestAnimationFrame(() => svg.closest(".scene")?.classList.add("ready")));
 if (!reduce) requestAnimationFrame(frame);
 })();
