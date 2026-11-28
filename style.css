@@ -54,8 +54,8 @@ p{margin:0 0 14px}
 /* ---------- Sections ---------- */
 main{padding-bottom:24px}
 section{padding-top:44px}
-section>h2,.contact h2{display:flex;align-items:center;gap:16px;font-size:24px;margin-bottom:16px}
-section>h2::after,.contact h2::after{content:"";flex:1;border-top:1px solid var(--hair)}
+section>h2{display:flex;align-items:center;gap:16px;font-size:24px;margin-bottom:16px}
+section>h2::after{content:"";flex:1;border-top:1px solid var(--hair)}
 .intro{color:var(--soft);max-width:62ch}
 
 /* Timeline rows: dates on the left, the story on the right */
@@ -88,14 +88,11 @@ section>h2::after,.contact h2::after{content:"";flex:1;border-top:1px solid var(
 .meta{font:13px var(--mono);color:var(--soft);display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
 .meta a{color:var(--green);text-decoration:none;border-bottom:1px solid currentColor}
 
-/* Contact */
-.contact{padding-top:48px}
-.contact p{max-width:58ch}
-
 /* ---------- Footer ---------- */
 footer{margin-top:48px;border-top:1px solid var(--hair);padding-block:18px 40px;color:var(--soft);font-size:15px}
 footer .inner{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 24px}
 footer p{margin:0}
+.foot-left{display:grid;gap:4px}
 .seasons{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;font:13px var(--mono)}
 .seasons span{margin-right:6px}
 .seasons button{border:0;background:none;font:inherit;color:var(--soft);padding:2px 6px;cursor:pointer;border-radius:3px}
