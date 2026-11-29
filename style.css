@@ -64,6 +64,7 @@ section>h2::after{content:"";flex:1;border-top:1px solid var(--hair)}
 .rows>li>div{min-width:0}
 .when{font:13.5px/1.6 var(--mono);color:var(--green);padding-top:5px;font-variant-numeric:tabular-nums}
 .rows h3{font-size:21px}
+.ja{font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif}
 .org{color:var(--soft);margin:0 0 6px}
 .rows ul{margin:6px 0 0;padding-left:20px}
 .rows ul li{margin-bottom:4px}
