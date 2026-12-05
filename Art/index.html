@@ -1,147 +1,181 @@
 <!DOCTYPE html>
-<html>
-	<head>
-      <link rel="stylesheet" href="../taylorStyle.css" type="text/css">
-      <meta name="viewport" content="width=device-width, initial-scale=1"/>
-	  <title>Art</title>
-      <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-      <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
-      <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
-      <link rel="manifest" href="/site.webmanifest">
-      <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#5bbad5">
-      <meta name="msapplication-TileColor" content="#2b5797">
-      <meta name="theme-color" content="#ffffff">
-	</head>
-    <body class="dark-mode">       
-        <h1 align="center"> Pixel Art</h1>
-        <div align="center">
-          <table class=clean>
-            <tr vertical-align: middle;>
-              <td>
-              Height (px): <input type=text id="picheight" value="20" 
-                            min="1" max="4000" max-width="20px"> 
-              Width  (px): <input type=text id="picwidth" value="20" 
-                            min="1" max="4000" max-width="50px">
-              <input type="button" value="Set" id="setButton" 
-                onclick="initializePicture()" padding="5px 5px 5px 5px">
-              </td>
-              <script>
-                let startW = Math.min(480, screen.width-25);
-                let startH = Math.min(240, screen.height-25);
-                document.getElementById("picwidth").value = startW;
-                document.getElementById("picheight").value = startH;
-              </script>
-            </tr>
-            <tr vertical-align: middle;>
-             <td colspan="2">Speed: <input type="range" min="1" max="1000" value="200"
-                class="slider" id="plotSpeed" onchange="changeSpeed()">
-             <!-- <td colspan="2">Jump: <input type="range" min="1" max="100" value="50" class="slider" id="myRange"></td>
-              -->
-            </tr>
-            <tr>
-              <td align="center">
-                <input type=button value="Start" 
-                  onclick="runArt()" padding="5px 5px 5px 5px">
-                <input type=button value="Reset" 
-                  onclick="resetArt()" padding="5px 5px 5px 5px">
-                </td>
-            </table>
-        </div>
-        <br></br>
-        <canvas id="field" style="border: 10px solid #424242;"></canvas>
-		<script src="canvas.js"></script>
-		<script src="artist.js"></script>
-		<script src="functions.js"></script>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generative Art — Taylor C. Nunes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="manifest" href="/site.webmanifest">
+<style>
+  :root{
+    --ink:#1f2321; --soft:#535b56; --green:#2f6a47; --sage:#e4eee5;
+    --paper:#fdfdfb; --hair:#cfd8d0;
+    --serif:"EB Garamond",Garamond,Georgia,serif;
+    --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:19px/1.6 var(--serif)}
+  main{max-width:960px;margin:0 auto;padding:40px clamp(18px,5vw,48px)}
+  header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 24px;margin-bottom:24px}
+  h1{font-weight:600;font-size:clamp(30px,5vw,40px);line-height:1.15;margin:0}
+  .sub{color:var(--soft);margin:6px 0 0}
+  header a{font:14px var(--mono);color:var(--green)}
 
+  .controls{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;
+    padding:14px 18px;background:var(--sage);border-radius:6px;margin-bottom:20px;
+    font:14px var(--mono);color:var(--soft)}
+  .group{display:flex;align-items:center;gap:8px}
+  .controls input[type=number]{width:72px;padding:6px 8px;font:inherit;color:var(--ink);
+    background:var(--paper);border:1px solid var(--hair);border-radius:4px}
+  .controls input[type=range]{width:140px;accent-color:var(--green)}
+  #speedValue{min-width:3ch;color:var(--ink)}
+  .actions{margin-left:auto}
+  button{font:500 14px var(--mono);padding:7px 16px;border-radius:4px;cursor:pointer;
+    border:1px solid var(--green);background:var(--paper);color:var(--green)}
+  button:hover{background:#eef4ef}
+  button.primary{background:var(--green);color:#fff}
+  button.primary:hover{background:#255a3b}
+  button:disabled{opacity:.45;cursor:default}
 
-		<script>
+  .stage{background:#1b1d1c;border-radius:6px;padding:12px;display:flex;justify-content:center}
+  #field{display:block;max-width:100%;height:auto;image-rendering:pixelated}
+  #status{font:13px var(--mono);color:var(--soft);margin-top:10px}
+  @media (max-width:640px){.actions{margin-left:0}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Generative Art</h1>
+      <p class="sub">Pixel art painted by a random walk. Set a size and watch it paint.</p>
+    </div>
+    <a href="../projects.html">← all projects</a>
+  </header>
 
-			const fieldCanvas = new Canvas(document.getElementById("field"));
-	        let picHeight, picWidth, fieldArtist, fieldImgData;
-            let maxW = 4000;
-            let maxH = 4000;
-            let minW = 1;
-            let minH = 1;
-            
-            let speed = 200;
-            function initializePicture(){
-              picHeight = document.getElementById("picheight").value;
-              picWidth = document.getElementById("picwidth").value;
-              if (picHeight > maxH){
-                picHeight = maxH;
-                document.getElementById("picheight").value = maxH;
-              }
-              if (picWidth > maxW){
-                picWidth = maxW;
-                document.getElementById("picwidth").value = maxW;
-              }
-              if (picHeight < minH){
-                picHeight = minH;
-                document.getElementById("picheight").value = minH;
-              }
-              if (picWidth < minW){
-                picWidth = minW;
-                document.getElementById("picwidth").value = minW;
-              }
-              fieldCanvas.resize(picWidth,picHeight);
-			  fieldArtist = new Artist(fieldCanvas.canvas.width,
-                            fieldCanvas.canvas.height,0,0,0,0);            
-			  fieldCanvas.fillAll("black");
-			  fieldImgData = fieldCanvas.ct.getImageData(0,0,
-                             fieldCanvas.canvas.width,fieldCanvas.canvas.height);
-            }
-            let isFinished = true;
-            let isForceStop = false;
+  <form class="controls" id="sizeForm">
+    <label class="group">W <input type="number" id="picwidth" min="1" max="4000"></label>
+    <label class="group">H <input type="number" id="picheight" min="1" max="4000"></label>
+    <button type="submit">Set size</button>
+    <label class="group">Speed
+      <input type="range" min="1" max="1000" value="200" id="plotSpeed">
+      <span id="speedValue">200</span>
+    </label>
+    <div class="group actions">
+      <button type="button" class="primary" id="startButton">Start</button>
+      <button type="button" id="resetButton">Reset</button>
+    </div>
+  </form>
 
-            initializePicture();
-            
-            let runningAnimation;
-			function updateArt(){
-              if (!fieldArtist.isPixelColored.every(Boolean)){
-                for (let isp=0; isp<speed; isp++){  
-                  fieldArtist.changePixel();
-                  fieldArtist.drawPixel(fieldImgData);
-                  if (fieldArtist.isPixelColored.every(Boolean)){
-                      console.log("finished!");
-                      isFinished=true;
-                      cancelAnimationFrame(runningAnimation);
-                      break;
+  <div class="stage"><canvas id="field"></canvas></div>
+  <p id="status"></p>
+</main>
 
-                  }
-                }
-                fieldCanvas.ct.putImageData(fieldImgData,0,0);
-                
-                if(!isFinished&&!isForceStop){
-                  runningAnimation = requestAnimationFrame(updateArt);
-                }
-			  }
-            }
-            
-            function runArt(){
-			  document.getElementById("picheight").disabled = true;
-              document.getElementById("picwidth").disabled = true;
-              document.getElementById("setButton").disabled = true;
-              isForceStop=false;
-              isFinished=false;
-              updateArt();
-            }
+<script src="canvas.js"></script>
+<script src="artist.js"></script>
+<script src="functions.js"></script>
+<script>
+  const MAX_SIZE = 4000;
+  const fieldCanvas = new Canvas(document.getElementById("field"));
+  const widthInput = document.getElementById("picwidth");
+  const heightInput = document.getElementById("picheight");
+  const speedInput = document.getElementById("plotSpeed");
+  const speedValue = document.getElementById("speedValue");
+  const startButton = document.getElementById("startButton");
+  const statusText = document.getElementById("status");
 
-            function resetArt(){
-              isForceStop = true;
-              fieldArtist.reset();
-              fieldCanvas.fillAll("black");
-              fieldImgData = fieldCanvas.ct.getImageData(0,0,
-                             fieldCanvas.canvas.width,fieldCanvas.canvas.height);
-              document.getElementById("picheight").disabled = false;
-              document.getElementById("picwidth").disabled = false;
-              document.getElementById("setButton").disabled = false;
-            }
+  let fieldArtist, fieldImgData;
+  let speed = Number(speedInput.value);
+  let isRunning = false;
+  let frameId = null;
 
-            function changeSpeed(){
-              speed = document.getElementById("plotSpeed").value;
-            }
-			
-            
-		</script>
-	</body>
+  widthInput.value = Math.max(1, Math.min(480, window.innerWidth - 60));
+  heightInput.value = 240;
+
+  function clampSize(input) {
+    const n = Math.round(Number(input.value)) || 1;
+    input.value = Math.min(MAX_SIZE, Math.max(1, n));
+    return Number(input.value);
+  }
+
+  // Stop the animation loop and drop any frame that is already queued,
+  // so nothing keeps painting after a pause or reset.
+  function stop() {
+    isRunning = false;
+    if (frameId !== null) cancelAnimationFrame(frameId);
+    frameId = null;
+  }
+
+  function clearCanvas() {
+    fieldCanvas.fillAll("black");
+    fieldImgData = fieldCanvas.ct.getImageData(0, 0,
+      fieldCanvas.canvas.width, fieldCanvas.canvas.height);
+  }
+
+  function updateUI() {
+    const done = fieldArtist.isFinished();
+    startButton.textContent = isRunning ? "Pause" : (fieldArtist.coloredCount ? "Resume" : "Start");
+    startButton.disabled = done;
+    const pct = Math.floor(100 * fieldArtist.coloredCount / fieldArtist.area);
+    statusText.textContent = `${fieldArtist.width} × ${fieldArtist.height} px · ` +
+      (done ? "finished" : `${pct}% painted`);
+  }
+
+  function initializePicture() {
+    stop();
+    fieldCanvas.resize(clampSize(widthInput), clampSize(heightInput));
+    fieldArtist = new Artist(fieldCanvas.canvas.width, fieldCanvas.canvas.height, 0, 0, 0, 0);
+    clearCanvas();
+    updateUI();
+  }
+
+  function updateArt() {
+    frameId = null;
+    if (!isRunning) return;
+    for (let i = 0; i < speed && !fieldArtist.isFinished(); i++) {
+      fieldArtist.changePixel();
+      fieldArtist.drawPixel(fieldImgData);
+    }
+    fieldCanvas.ct.putImageData(fieldImgData, 0, 0);
+    if (fieldArtist.isFinished()) stop();
+    else frameId = requestAnimationFrame(updateArt);
+    updateUI();
+  }
+
+  function toggleArt() {
+    if (isRunning) {
+      stop();
+    } else if (!fieldArtist.isFinished()) {
+      isRunning = true;
+      frameId = requestAnimationFrame(updateArt);
+    }
+    updateUI();
+  }
+
+  function resetArt() {
+    stop();
+    fieldArtist.reset();
+    clearCanvas();
+    updateUI();
+  }
+
+  document.getElementById("sizeForm").addEventListener("submit", e => {
+    e.preventDefault();
+    initializePicture();
+  });
+  startButton.addEventListener("click", toggleArt);
+  document.getElementById("resetButton").addEventListener("click", resetArt);
+  speedInput.addEventListener("input", () => {
+    speed = Number(speedInput.value);
+    speedValue.textContent = speed;
+  });
+
+  initializePicture();
+</script>
+</body>
 </html>

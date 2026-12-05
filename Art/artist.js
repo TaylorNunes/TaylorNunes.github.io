@@ -8,6 +8,7 @@ class Artist {
         this.percipitationChance = percipitationChance;
         this.windSpeed = windSpeed;
         this.isPixelColored = new Array(this.area).fill(false);
+        this.coloredCount = 0;
         this.pixelToPaint = randomInt(this.area);
         this.pixelToMoveFrom = randomInt(this.area);
         this.rgbIndex = randomInt(2);
@@ -38,6 +39,7 @@ class Artist {
       for (let ipx = 0; ipx<this.area; ipx++){
         this.isPixelColored[ipx] = false;
       }
+      this.coloredCount = 0;
       this.pixelToPaint = randomInt(this.area);
       this.pixelToMoveFrom = randomInt(this.area);
       this.colMax = [randomInt(256),randomInt(256),randomInt(256)];
@@ -55,8 +57,6 @@ class Artist {
           }
       }
       this.pixelColor = [randBtwn(this.colMin[0],this.colMax[0]), randBtwn(this.colMin[1],this.colMax[1]), randBtwn(this.colMin[2],this.colMax[2])]; // r g b 
-      console.log(this.colMax);
-      console.log(this.colMin);
     }
 
     changePixel() {
@@ -157,7 +157,12 @@ class Artist {
 
 
 
+        if (!this.isPixelColored[this.pixelToPaint]) this.coloredCount++;
         this.isPixelColored[this.pixelToPaint] = true;
+    }
+
+    isFinished() {
+        return this.coloredCount >= this.area;
     }
 
     changePixelLocation2(){
