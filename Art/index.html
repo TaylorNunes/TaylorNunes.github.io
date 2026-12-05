@@ -42,9 +42,10 @@
   button.primary:hover{background:#255a3b}
   button:disabled{opacity:.45;cursor:default}
 
-  .stage{background:#1b1d1c;border-radius:6px;padding:12px;display:flex;justify-content:center}
+  .stage{width:fit-content;max-width:100%;margin:0 auto;
+    background:#1b1d1c;border-radius:6px;padding:12px}
   #field{display:block;max-width:100%;height:auto;image-rendering:pixelated}
-  #status{font:13px var(--mono);color:var(--soft);margin-top:10px}
+  #status{font:13px var(--mono);color:var(--soft);margin-top:10px;text-align:center}
   @media (max-width:640px){.actions{margin-left:0}}
 </style>
 </head>
